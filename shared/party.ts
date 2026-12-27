@@ -13,9 +13,15 @@ export type TeamMatch = { team: RankedTeam; dealer: string; rank: number; isExac
 export type PartyScore = { members: string[]; total: number; growth: number; ranking: number; community: number; match: TeamMatch | null; hasHealer: boolean; hasBreaker: boolean };
 export type PartyContext = { roster: Roster; guides: GuideBook; report: CommunityReport };
 
+/** 미보유 캐릭터는 육성도 0으로 본다. */
+export function calculateMemberGrowth(id: string, { roster, guides }: Pick<PartyContext, "roster" | "guides">): number {
+  const growth = roster[id];
+  return growth ? calculateGrowth(growth, guides[id]!) : 0;
+}
+
 function scoreGrowth(members: string[], { roster, guides }: PartyContext): number {
   const weights = members.map((id) => GROWTH_WEIGHT[guides[id]!.role]);
-  const sum = members.reduce((total, id, i) => total + calculateGrowth(roster[id]!, guides[id]!) * weights[i]!, 0);
+  const sum = members.reduce((total, id, i) => total + calculateMemberGrowth(id, { roster, guides }) * weights[i]!, 0);
   return Math.round((sum / weights.reduce((a, b) => a + b, 0)) * 0.5);
 }
 
@@ -49,6 +55,13 @@ export function scoreParty(members: string[], context: PartyContext): PartyScore
   const ranking = match ? scoreMatch(match) : 0;
   const community = scoreCommunity(members, context.report);
   return { members, growth, ranking, community, match, hasHealer: hasRole("힐러"), hasBreaker: hasRole("제압"), total: growth + ranking + community };
+}
+
+/** 육성을 끝냈을 때 파티 점수가 가장 많이 오르는 캐릭터. 모두 끝냈으면 null */
+export function findNextInvestment(members: string[], context: PartyContext): string | null {
+  const gain = (id: string) => (100 - calculateMemberGrowth(id, context)) * GROWTH_WEIGHT[context.guides[id]!.role];
+  const best = members.reduce((a, b) => (gain(b) > gain(a) ? b : a));
+  return gain(best) > 0 ? best : null;
 }
 
 function chooseThree(ids: string[]): string[][] {

@@ -43,15 +43,25 @@ export const TEAM_RANKINGS: Record<string, TeamRanking> = {
   ] },
 };
 
-export type TeamUsage = { id: string; count: number };
+export type RankedEntry = { dealer: string; rank: number; url: string; team: RankedTeam };
 
-/** 순위표 전체에서 캐릭터가 들어간 파티 수. 딜러는 자기 순위표에만 나오므로 뺀다. */
-export function countTeamUsage(): TeamUsage[] {
-  const counts = new Map<string, number>();
-  for (const [dealer, { teams }] of Object.entries(TEAM_RANKINGS)) {
-    for (const id of teams.flatMap((t) => t.members).filter((m) => m !== dealer)) counts.set(id, (counts.get(id) ?? 0) + 1);
-  }
-  return [...counts].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count);
+export function listRankedTeams(): RankedEntry[] {
+  return Object.entries(TEAM_RANKINGS).flatMap(([dealer, { url, teams }]) => teams.map((team, i) => ({ dealer, rank: i + 1, url, team })));
 }
 
-export const TEAM_COUNT = Object.values(TEAM_RANKINGS).reduce((sum, r) => sum + r.teams.length, 0);
+export const DEALERS = Object.keys(TEAM_RANKINGS);
+export const TEAM_COUNT = listRankedTeams().length;
+
+/** best는 DEALERS 순서이며, 그 딜러와 함께 들어간 파티 중 가장 높은 상대 DPS다. 함께 들어간 파티가 없으면 null */
+export type Synergy = { id: string; count: number; best: (number | null)[] };
+
+/** 딜러가 아닌 캐릭터마다 딜러별 궁합을 모은다. 딜러는 자기 순위표에만 나오므로 뺀다. */
+export function buildSynergyTable(): Synergy[] {
+  const entries = listRankedTeams();
+  const partners = [...new Set(entries.flatMap((e) => e.team.members))].filter((id) => !DEALERS.includes(id));
+  return partners.map((id) => {
+    const joined = entries.filter((e) => e.team.members.includes(id));
+    // 순위표는 DPS가 높은 순서라 처음 나온 파티가 가장 높다.
+    return { id, count: joined.length, best: DEALERS.map((dealer) => joined.find((e) => e.dealer === dealer)?.team.dps ?? null) };
+  }).sort((a, b) => b.count - a.count);
+}

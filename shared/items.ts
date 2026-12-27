@@ -1,3 +1,5 @@
+import type { GuideBook } from "./guide.ts";
+
 export type ItemKind = "motives" | "epiphanies" | "gearSets";
 /** names의 첫 값이 화면에 쓰는 이름이고, 나머지는 시트에서 다르게 적은 표기다. */
 export type Item = { image: string; names: [string, ...string[]] };
@@ -110,4 +112,17 @@ export function findItems(kind: ItemKind, text: string): Item[] {
 export function findSignatureMotive(motives: string): Item | undefined {
   const line = motives.split("\n").find((text) => text.includes("전용 동기"));
   return line === undefined ? undefined : findItems("motives", line)[0];
+}
+
+const GUIDE_FIELD = { motives: "motives", epiphanies: "epiphany", gearSets: "gearSet" } as const;
+
+export type ItemUsage = { item: Item; users: { id: string; isSignature: boolean }[] };
+
+/** 아이템마다 시트에서 추천하는 캐릭터를 모아, 쓰는 캐릭터가 많은 순서로 돌려준다. */
+export function listItemUsage(kind: ItemKind, guides: GuideBook): ItemUsage[] {
+  return ITEMS[kind].map((item) => ({
+    item,
+    users: Object.entries(guides).filter(([, guide]) => findItems(kind, guide[GUIDE_FIELD[kind]]).includes(item))
+      .map(([id, guide]) => ({ id, isSignature: kind === "motives" && findSignatureMotive(guide.motives) === item })),
+  })).sort((a, b) => b.users.length - a.users.length);
 }

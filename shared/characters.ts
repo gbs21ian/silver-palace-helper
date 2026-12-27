@@ -1,4 +1,5 @@
-export type Element = "연소" | "응결" | "전격" | "중력" | "방사" | "정화" | "부식";
+export const ELEMENTS = ["연소", "응결", "전격", "중력", "방사", "정화", "부식"] as const;
+export type Element = (typeof ELEMENTS)[number];
 
 /** 시트에 없는 고정 정보만 둔다. 역할·세팅은 시트(guide.ts), 조합은 teams.ts에 있다. */
 export type Character = {
@@ -40,4 +41,10 @@ export function getCharacter(id: string): Character {
   const character = BY_ID.get(id);
   if (!character) throw new Error(`등록되지 않은 캐릭터 id: ${id}`);
   return character;
+}
+
+/** 문구에 이름이나 별칭이 나온 캐릭터를 나온 순서대로 찾는다. */
+export function findCharacters(text: string): Character[] {
+  const locate = (c: Character) => Math.min(...[c.name, ...c.aliases].map((name) => text.indexOf(name)).filter((at) => at >= 0));
+  return CHARACTERS.filter((c) => Number.isFinite(locate(c))).sort((a, b) => locate(a) - locate(b));
 }

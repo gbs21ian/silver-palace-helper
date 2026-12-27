@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { CHARACTERS, getCharacter } from "../shared/characters.ts";
+import { CHARACTERS, ELEMENTS, getCharacter, type Character, type Element } from "../shared/characters.ts";
 import { GEAR_SLOTS, MAX_BREAKTHROUGH, MAX_LEVEL, MAX_SKILL, NEW_GROWTH, calculateGrowth, listNextSteps, type Growth, type Roster } from "../shared/growth.ts";
 import { ROLES, SKILL_NAMES, type Guide, type GuideBook, type SkillLevels } from "../shared/guide.ts";
 import { findItems, findSignatureMotive, type ItemKind } from "../shared/items.ts";
+import { listRankedTeams } from "../shared/teams.ts";
+import { CharacterLink } from "./CharacterLink.tsx";
 import { ItemList } from "./ItemList.tsx";
+import { PartyNote } from "./PartyNote.tsx";
 import { Portrait } from "./Portrait.tsx";
+import { RankedTeams } from "./RankedTeams.tsx";
 
 type NumberFieldProps = { label: string; value: number; min: number; max: number; onChange: (value: number) => void };
 
@@ -63,37 +67,87 @@ function RecommendedItems({ guide }: { guide: Guide }) {
 
 function GuideDetails({ guide }: { guide: Guide }) {
   const rows: [string, string][] = [
-    ["옵션 우선순위", guide.substats], ["리액터", guide.reactor], ["추천 파티", guide.partyNote], ["치명타 계산", guide.critNote], ["참고", guide.note],
+    ["옵션 우선순위", guide.substats], ["리액터", guide.reactor], ["치명타 계산", guide.critNote], ["참고", guide.note],
   ];
   return <dl>{rows.filter(([, text]) => text !== "").map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>;
 }
 
-type RosterViewProps = { guides: GuideBook; roster: Roster; onChange: (roster: Roster) => void };
+function SkillTargets({ guide, growth }: { guide: Guide; growth: Growth | undefined }) {
+  return (
+    <>
+      <ul className="skills">{SKILL_NAMES.map((name, i) => (
+        <li key={name}><span>{name}</span><b>{growth ? `${growth.skills[i]} / ${guide.skillTargets[i]}` : guide.skillTargets[i]}</b>
+          <meter min={0} max={MAX_SKILL} value={guide.skillTargets[i]} aria-label={`${name} 목표`} /></li>
+      ))}</ul>
+      {guide.skillNote && <p className="note">{guide.skillNote}</p>}
+    </>
+  );
+}
 
-export function RosterView({ guides, roster, onChange }: RosterViewProps) {
-  const [selected, setSelected] = useState(CHARACTERS[0]!.id);
+function BreakthroughPips({ guide, growth }: { guide: Guide; growth: Growth | undefined }) {
+  return (
+    <>
+      <ol className="pips">{Array.from({ length: MAX_BREAKTHROUGH }, (_, i) => i + 1).map((n) => (
+        <li key={n} data-core={guide.coreBreakthroughs.includes(n)} data-done={growth !== undefined && growth.breakthrough >= n}>{n}돌</li>
+      ))}</ol>
+      <p className="note">굵은 테두리가 핵심 돌파입니다.{growth && " 채워진 칸은 이미 돌파했습니다."}</p>
+    </>
+  );
+}
+
+type Filter = { text: string; element: Element | null; ownedOnly: boolean };
+
+function FilterBar({ filter, onChange }: { filter: Filter; onChange: (filter: Filter) => void }) {
+  return (
+    <div className="filters">
+      <input type="search" placeholder="이름 찾기" aria-label="이름 찾기" value={filter.text} onChange={(e) => onChange({ ...filter, text: e.target.value })} />
+      <label className="check"><input type="checkbox" checked={filter.ownedOnly} onChange={(e) => onChange({ ...filter, ownedOnly: e.target.checked })} />보유만</label>
+      <div className="elements" role="group" aria-label="속성">{ELEMENTS.map((element) => (
+        <button key={element} data-element={element} aria-pressed={filter.element === element} onClick={() => onChange({ ...filter, element: filter.element === element ? null : element })}>{element}</button>
+      ))}</div>
+    </div>
+  );
+}
+
+function matchFilter(character: Character, filter: Filter, roster: Roster): boolean {
+  return [character.name, ...character.aliases].some((name) => name.includes(filter.text.trim()))
+    && (filter.element === null || character.element === filter.element) && (!filter.ownedOnly || roster[character.id] !== undefined);
+}
+
+function CharacterList({ guides, roster, selected }: { guides: GuideBook; roster: Roster; selected: string }) {
+  const [filter, setFilter] = useState<Filter>({ text: "", element: null, ownedOnly: false });
+  const found = CHARACTERS.filter((c) => matchFilter(c, filter, roster));
+  return (
+    <div>
+      <FilterBar filter={filter} onChange={setFilter} />
+      <section className="list" aria-label="캐릭터 목록">
+        {found.length === 0 && <p className="hint">조건에 맞는 캐릭터가 없습니다.</p>}
+        {ROLES.map((role) => ({ role, members: found.filter((c) => guides[c.id]!.role === role) })).filter((g) => g.members.length > 0).map(({ role, members }) => (
+          <div key={role}>
+            <h2>{role}</h2>
+            <div className="tiles">{members.map((c) => (
+              <CharacterLink key={c.id} id={c.id} isOwned={roster[c.id] !== undefined} isCurrent={selected === c.id} note={roster[c.id] ? `${calculateGrowth(roster[c.id]!, guides[c.id]!)}%` : "미보유"} />
+            ))}</div>
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+type RosterViewProps = { selected: string; guides: GuideBook; roster: Roster; onChange: (roster: Roster) => void; onPickParty: (members: string[]) => void };
+
+export function RosterView({ selected, guides, roster, onChange, onPickParty }: RosterViewProps) {
   const guide = guides[selected]!;
   const growth = roster[selected];
+  const teams = listRankedTeams().filter((entry) => entry.team.members.includes(selected));
   const { name, element, rarity } = getCharacter(selected);
   const removeSelected = () => onChange(Object.fromEntries(Object.entries(roster).filter(([id]) => id !== selected)));
   const steps = growth ? listNextSteps(growth, guide) : [];
 
   return (
     <div className="split">
-      <section className="list" aria-label="캐릭터 목록">
-        {ROLES.map((role) => (
-          <div key={role}>
-            <h2>{role}</h2>
-            <div className="tiles">
-              {CHARACTERS.filter((c) => guides[c.id]!.role === role).map((c) => (
-                <button key={c.id} className="tile" data-owned={roster[c.id] !== undefined} aria-pressed={selected === c.id} onClick={() => setSelected(c.id)}>
-                  <Portrait id={c.id} /><b>{c.name}</b><small>{roster[c.id] ? `${calculateGrowth(roster[c.id]!, guides[c.id]!)}%` : "미보유"}</small>
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>
+      <CharacterList guides={guides} roster={roster} selected={selected} />
       <section className="detail">
         <div className="stage" data-element={element}>
           <div className="who"><Portrait id={selected} /><div><h2>{name}</h2><p>{element} {rarity}성, {guide.style}</p></div></div>
@@ -112,7 +166,14 @@ export function RosterView({ guides, roster, onChange }: RosterViewProps) {
         </>}
         <h2>추천 세팅</h2>
         <RecommendedItems guide={guide} />
+        <div className="targets">
+          <section><h3>스킬 목표 레벨</h3><SkillTargets guide={guide} growth={growth} /></section>
+          <section><h3>핵심 돌파</h3><BreakthroughPips guide={guide} growth={growth} /></section>
+        </div>
         <GuideDetails guide={guide} />
+        <h2>추천 파티</h2>
+        <PartyNote id={selected} note={guide.partyNote} roster={roster} />
+        {teams.length > 0 && <><h2>순위에 든 파티</h2><RankedTeams entries={teams} context={{ guides, roster }} onPick={onPickParty} /></>}
       </section>
     </div>
   );

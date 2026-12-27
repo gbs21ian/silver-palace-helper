@@ -7,8 +7,11 @@ import { CHARACTERS, getCharacter } from "../shared/characters.ts";
 import { buildReport, findMentions, type JudgedPost, type Post, type Rating } from "../shared/community.ts";
 import { NEW_GROWTH, calculateGrowth, listNextSteps, type Roster } from "../shared/growth.ts";
 import { parseGuideRows } from "../shared/guide.ts";
-import { recommendParties } from "../shared/party.ts";
-import { TEAM_COUNT, TEAM_RANKINGS, countTeamUsage } from "../shared/teams.ts";
+import { parsePartyNote } from "../shared/partyNote.ts";
+import { findNextInvestment, recommendParties, scoreParty } from "../shared/party.ts";
+import { DEALERS, TEAM_COUNT, TEAM_RANKINGS, buildSynergyTable } from "../shared/teams.ts";
+import { TIER_LISTS, buildTierConsensus } from "../shared/tierLists.ts";
+import { makeHash, parseHash, type Route } from "../src/route.ts";
 
 // 시트 1.0의 전투 스타일, 스킬 레벨, 핵심 돌파, 추천 파티 칸을 그대로 옮긴 표본
 const SHEET: Record<string, [string, string, string, string]> = {
@@ -112,8 +115,39 @@ test("일반 단어 그림은 캐릭터로 세지 않는다", () => {
   assert.equal(buildReport([{ post: makePost("렉스 로른 그림 파티"), verdicts: [] }]).pairs["grimm+rex"], 1);
 });
 
-test("채용 횟수의 합은 파티마다 딜러를 뺀 3명씩이다", () => {
-  assert.equal(countTeamUsage().reduce((sum, u) => sum + u.count, 0), TEAM_COUNT * 3);
+test("채용 횟수의 합은 파티마다 딜러를 뺀 3명씩이고, 궁합은 가장 높은 파티의 값이다", () => {
+  const table = buildSynergyTable();
+  assert.equal(table.reduce((sum, u) => sum + u.count, 0), TEAM_COUNT * 3);
+  assert.deepEqual(DEALERS, ["cinderella", "detective", "rex", "alf", "bentham"]);
+  assert.deepEqual(table.find((u) => u.id === "gratia")!.best, [100, null, 67, 86, 88]);
+});
+
+test("추천 파티 문구에서 추천, 대체, 설명 줄을 구분한다", () => {
+  const read = (note: string) => parsePartyNote(note).map((l) => (l.kind === "slot" ? [l.picks.map((c) => c.id), l.alternates.map((c) => c.id)] : [l.text, l.mentioned.map((c) => c.id)]));
+  assert.deepEqual(read("신시아 2세 (붉은 장미)\n\n틴슬리 (로른, 구시아)\n수잔"), [[["cynthia"], ["redrose"]], [["tinsley"], ["lorin", "gucia"]], [["susan"], []]]);
+  assert.deepEqual(read("(연소팟은 코델리아)\n벤담, 블루텅 파티 서포터\n제압의 신"), [["(연소팟은 코델리아)", ["cordelia"]], ["벤담, 블루텅 파티 서포터", ["bentham", "bluetongue"]], ["제압의 신", []]]);
+});
+
+test("파티 링크는 만들고 읽을 수 있고, 잘못된 링크는 거부한다", () => {
+  const route: Route = { tab: "party", shared: ["rex", "tinsley", "cynthia", "morgane"] };
+  assert.deepEqual(parseHash(makeHash(route)), route);
+  assert.throws(() => parseHash("#/party/rex.rex.alf.susan"), /서로 다른/);
+  assert.throws(() => parseHash("#/character/nobody"), /nobody/);
+  assert.throws(() => parseHash("#/nowhere"), /없는 화면/);
+});
+
+test("미보유 캐릭터가 있어도 점수를 내고, 점수가 가장 많이 오를 캐릭터를 고른다", () => {
+  const context = contextOf(makeRoster(["rex", "gratia"]));
+  assert.ok(scoreParty(["rex", "tinsley", "grimm", "gratia"], context).growth > 0);
+  assert.equal(findNextInvestment(["rex", "tinsley", "grimm", "gratia"], context), "tinsley");
+});
+
+test("티어표마다 붉은 장미를 뺀 19명이 한 번씩 있고, 모두 1위로 둔 캐릭터가 종합 1위다", () => {
+  const expected = CHARACTERS.map((c) => c.id).filter((id) => id !== "redrose").sort();
+  for (const list of TIER_LISTS) assert.deepEqual(list.tiers.flatMap(([, ids]) => ids).sort(), expected, list.site);
+  const consensus = buildTierConsensus();
+  assert.equal(consensus[0]!.id, "cinderella");
+  assert.equal(consensus.at(-1)!.id, "bluetongue");
 });
 
 test("시트 표기가 조금 달라도 아이템 그림을 찾고, 한 줄에 둘이면 둘 다 찾는다", () => {
