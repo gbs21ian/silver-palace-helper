@@ -4,7 +4,6 @@ import { ITEMS, findItems, findSignatureMotive, type ItemKind } from "../shared/
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CHARACTERS, getCharacter } from "../shared/characters.ts";
-import { buildReport, findMentions, type Post } from "../shared/community.ts";
 import { NEW_GROWTH, calculateGrowth, listNextSteps, type Roster } from "../shared/growth.ts";
 import { parseGuideRows } from "../shared/guide.ts";
 import { parsePartyNote } from "../shared/partyNote.ts";
@@ -41,8 +40,6 @@ const makeRows = (sheet: typeof SHEET) => [HEADER, ...Object.entries(sheet).flat
   [["", "히어로", style, skills, "", "", "", "", core, party], [], [name]]), ["미출시", "가디언", "미공개"], [], ["분젠"]];
 
 const { guides, unknownNames } = parseGuideRows(makeRows(SHEET));
-const EMPTY = buildReport([]);
-const makePost = (title: string, votes = 0): Post => ({ source: "디시", id: title, title, body: "", url: "", votes, postedAt: "" });
 const makeRoster = (ids: string[]): Roster => Object.fromEntries(ids.map((id) => [id, { ...NEW_GROWTH, level: 60 }]));
 
 test("시트 표본에서 역할, 스킬 목표, 핵심 돌파를 읽는다", () => {
@@ -65,7 +62,7 @@ test("서포터는 스킬 1레벨이 목표라서 스킬 단계를 띄우지 않
   assert.equal(calculateGrowth({ level: 80, skills: [1, 1, 1, 1], breakthrough: 0, hasMotive: true, hasEpiphany: true, setPieces: 4 }, guides.cynthia!), 100);
 });
 
-const contextOf = (roster: Roster) => ({ roster, guides, report: EMPTY });
+const contextOf = (roster: Roster) => ({ roster, guides });
 
 test("순위표 파티는 딜러 1명을 포함한 서로 다른 4명이고 DPS 내림차순이다", () => {
   for (const [dealer, { teams }] of Object.entries(TEAM_RANKINGS)) {
@@ -100,11 +97,6 @@ test("육성 차이가 크면 순위가 낮아도 키운 캐릭터를 쓴다", (
 test("딜러가 없거나 인원이 모자라면 추천이 없다", () => {
   assert.deepEqual(recommendParties(contextOf(makeRoster(["lorin", "grimm", "gratia", "feys"])), false), []);
   assert.deepEqual(recommendParties(contextOf(makeRoster(["rex", "grimm", "gratia"])), false), []);
-});
-
-test("일반 단어 그림은 캐릭터로 세지 않는다", () => {
-  assert.deepEqual(findMentions(makePost("신데렐라 그림 그려옴")), ["cinderella"]);
-  assert.equal(buildReport([makePost("렉스 로른 그림 파티")]).pairs["grimm+rex"], 1);
 });
 
 test("아이템은 등록 순서가 아니라 시트에 적힌 순서로 찾는다", () => {

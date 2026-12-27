@@ -1,5 +1,4 @@
 import { CHARACTERS } from "./characters.ts";
-import { makePairKey, type CommunityReport } from "./community.ts";
 import type { GuideBook, Role } from "./guide.ts";
 import { calculateGrowth, type Roster } from "./growth.ts";
 import { TEAM_RANKINGS, type RankedTeam } from "./teams.ts";
@@ -10,8 +9,8 @@ export const PARTY_SIZE = 4;
 const GROWTH_WEIGHT: Record<Role, number> = { "딜러": 4, "제압": 3, "힐러": 2, "서포터": 1 };
 
 export type TeamMatch = { team: RankedTeam; dealer: string; rank: number; isExact: boolean };
-export type PartyScore = { members: string[]; total: number; growth: number; ranking: number; community: number; match: TeamMatch | null; hasHealer: boolean; hasBreaker: boolean };
-export type PartyContext = { roster: Roster; guides: GuideBook; report: CommunityReport };
+export type PartyScore = { members: string[]; total: number; growth: number; ranking: number; match: TeamMatch | null; hasHealer: boolean; hasBreaker: boolean };
+export type PartyContext = { roster: Roster; guides: GuideBook };
 
 /** 미보유 캐릭터는 육성도 0으로 본다. */
 export function calculateMemberGrowth(id: string, { roster, guides }: Pick<PartyContext, "roster" | "guides">): number {
@@ -39,20 +38,13 @@ function scoreMatch(match: TeamMatch): number {
   return Math.round(match.team.dps * (match.isExact ? 0.3 : 0.15));
 }
 
-/** 함께 언급된 글 수만큼 최대 10점 */
-function scoreCommunity(members: string[], report: CommunityReport): number {
-  const together = members.flatMap((a, i) => members.slice(i + 1).map((b) => report.pairs[makePairKey(a, b)] ?? 0));
-  return Math.min(10, together.reduce((sum, count) => sum + count, 0));
-}
-
 export function scoreParty(members: string[], context: PartyContext): PartyScore {
   if (members.length !== PARTY_SIZE) throw new Error(`파티는 ${PARTY_SIZE}명이어야 합니다: ${members.length}명`);
   const hasRole = (role: Role) => members.some((id) => context.guides[id]!.role === role);
   const match = findTeamMatch(members);
   const growth = scoreGrowth(members, context);
   const ranking = match ? scoreMatch(match) : 0;
-  const community = scoreCommunity(members, context.report);
-  return { members, growth, ranking, community, match, hasHealer: hasRole("힐러"), hasBreaker: hasRole("제압"), total: growth + ranking + community };
+  return { members, growth, ranking, match, hasHealer: hasRole("힐러"), hasBreaker: hasRole("제압"), total: growth + ranking };
 }
 
 /** 육성을 끝냈을 때 파티 점수가 가장 많이 오르는 캐릭터. 모두 끝냈으면 null */

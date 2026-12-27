@@ -6,7 +6,7 @@ export type Character = {
   id: string;
   /** 시트의 캐릭명과 같아야 한다. */
   name: string;
-  /** 커뮤니티 글에서 찾을 표기 */
+  /** 시트 문구와 이름 찾기에서 함께 찾을 표기 */
   aliases: string[];
   rarity: 4 | 5;
   element: Element;

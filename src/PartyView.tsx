@@ -21,7 +21,7 @@ function MatchLine({ match }: { match: TeamMatch }) {
 function ScoreDetails({ score }: { score: PartyScore }) {
   return (
     <>
-      <p className="scoreline"><b>{score.total}점</b> 육성 {score.growth}/50, 파티 순위표 {score.ranking}/30, 커뮤니티 언급 {score.community}/10
+      <p className="scoreline"><b>{score.total}점</b> 육성 {score.growth}/50, 파티 순위표 {score.ranking}/30
         {!score.hasBreaker && <em> 제압 없음</em>}{!score.hasHealer && <em> 힐러 없음</em>}
       </p>
       {score.match ? <MatchLine match={score.match} /> : <p className="hint">순위표에 비슷한 조합이 없습니다.</p>}
@@ -107,9 +107,9 @@ function RankingSection({ context, onPick }: { context: PartyContext; onPick: (m
 type PartyViewProps = ManualPartyProps & { shared: string[] | null; onPickParty: (members: string[]) => void };
 
 export function PartyView({ context, shared, party, onChange, onPickParty }: PartyViewProps) {
-  const { roster, guides, report } = context;
+  const { roster, guides } = context;
   const [requireHealer, setRequireHealer] = useState(false);
-  const recommended = useMemo(() => recommendParties({ roster, guides, report }, requireHealer), [roster, guides, report, requireHealer]);
+  const recommended = useMemo(() => recommendParties({ roster, guides }, requireHealer), [roster, guides, requireHealer]);
   return (
     <>
       {shared && <SharedParty members={shared} context={context} onPick={onPickParty} />}
