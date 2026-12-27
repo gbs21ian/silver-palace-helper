@@ -62,6 +62,7 @@ export function LobbyView({ account, context, party }: LobbyViewProps) {
           <MenuRow route={{ tab: "items" }} title="아이템">가진 아이템을 누구에게 줄지 찾습니다</MenuRow>
           <MenuRow route={{ tab: "news" }} title="쿠폰과 일정">쓸 수 있는 쿠폰과 픽업, 이벤트 기간을 봅니다</MenuRow>
           <MenuRow route={{ tab: "safes" }} title="금고 비밀번호">도시 금고의 번호와 위치를 지도에서 봅니다</MenuRow>
+          <MenuRow route={{ tab: "reputation" }} title="명성 막힘 해결">왜 막혔는지, 다음에 어디서 막히는지 봅니다</MenuRow>
         </ul></nav>
       </section>
       <section>

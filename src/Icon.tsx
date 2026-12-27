@@ -33,6 +33,7 @@ const SHAPES: Record<IconName, ReactNode> = {
   like: <path d="M12 1l2.6 7.700L22.5 9l-6.3 4.9 2.2 7.800L12 17.200l-6.4 4.5 2.2-7.800L1.5 9l7.9-.3z" />,
   news: <><path fillRule="evenodd" d="M2 4h20v18H2zM4 9.500v10.500h16V9.500z" /><path d="M6 1h2.500v5H6zM15.5 1H18v5h-2.500zM12 10.500l1.200 3 3 1.200-3 1.200-1.200 3-1.200-3-3-1.200 3-1.200z" /></>,
   safes: <><path fillRule="evenodd" d="M2 2h20v18H2zM4.500 4.500v13h15v-13z" /><path d="M4 21h4v2H4zM16 21h4v2h-4z" /><path fillRule="evenodd" d="M12 6a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM12 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /><path d="M11.300 5h1.400v3h-1.400zM11.300 14h1.400v3h-1.400zM6 10.300h3v1.400H6zM15 10.300h3v1.400h-3z" /></>,
+  reputation: <><path d="M12 1l3 5.500h-6z" /><path d="M12 5l8 6.500v3L12 8l-8 6.500v-3z" /><path d="M12 11l8 6.500v3L12 14l-8 6.500v-3z" /><path d="M12 17l3 3-3 3-3-3z" /></>,
   items: <><path fillRule="evenodd" d="M6 1.500h12v21H6zM8 3.500v17h8v-17z" /><path d="M12 7l1.5 3.500L17 12l-3.5 1.500L12 17l-1.5-3.500L7 12l3.5-1.500z" /><path d="M2.5 5H4v14H2.500zM20 5h1.500v14H20z" /></>,
 };
 

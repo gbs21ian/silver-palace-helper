@@ -61,9 +61,10 @@ npm run test:rules
 | 이벤트 공지 | 공식 홈페이지 | 수집할 때마다 |
 | 픽업과 이벤트 일정 | 공식 홈페이지 "버전 일정표" (이미지) | 수동: `shared/schedule.ts` |
 | 금고 번호와 위치 | Silver Palace Wiki(지상 좌표), silverpalacebuild.com(하수도 위치와 가는 길), 아카라이브 채널 정리글(한국어 위치와 풀이) | 수동: `shared/safes.ts` |
+| 명성 관문과 필요한 명성 | Silver Palace Wiki(레벨별 필요량, 획득량, 보스 저항), silverpalacebuild.com(획득량), 게임와이와 tooltip.gg(한국어 이름, 스토리 조건) | 수동: `shared/reputation.ts` |
 | 스킬·동기·깨달음·장비 | 아카라이브 채널 이잘키 시트 | 수집할 때마다 |
 | 파티 순위와 상대 DPS | 아카라이브 캐릭터 도감 1.0 (이미지) | 수동: `shared/teams.ts` |
 | 티어표(5개를 하나로 합산) | 게임와이, kimkkong, Pocket Gamer, Beebom, gacha.gg | 수동: `shared/tierLists.ts` |
 
-- 로그인하지 않으면 육성 정보는 브라우저의 localStorage에만, 로그인하면 Firestore의 계정 기록에만 저장됩니다. 연 금고 표시는 로그인해도 localStorage에만 저장됩니다. 가입할 때 한 번 브라우저 기록을 계정으로 복사합니다.
+- 로그인하지 않으면 육성 정보는 브라우저의 localStorage에만, 로그인하면 Firestore의 계정 기록에만 저장됩니다. 연 금고 표시와 명성 기록은 로그인해도 localStorage에만 저장됩니다. 가입할 때 한 번 브라우저 기록을 계정으로 복사합니다.
 - 신규 캐릭터는 `shared/characters.ts`에 추가합니다.
