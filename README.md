@@ -36,7 +36,7 @@ npm start
 규칙과 색인을 올리는 명령입니다.
 
 ```bash
-npx firebase-tools@16 deploy --only firestore --project 프로젝트ID
+npx firebase-tools@16 deploy --only firestore --project silverpalace-d9ee4
 ```
 
 규칙 검사는 Java 25 이상이 필요합니다.
