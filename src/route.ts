@@ -40,9 +40,10 @@ function readRoute(): RouteState {
 export function useRoute(): RouteState {
   const [state, setState] = useState(readRoute);
   useEffect(() => {
-    const update = () => { setState(readRoute()); scrollTo(0, 0); };
+    const update = () => setState(readRoute());
     addEventListener("hashchange", update);
     return () => removeEventListener("hashchange", update);
   }, []);
+  useEffect(() => { scrollTo(0, 0); }, [state.route?.tab]);
   return state;
 }
