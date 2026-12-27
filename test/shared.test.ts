@@ -13,6 +13,7 @@ import { TIER_LISTS, buildTierConsensus } from "../shared/tierLists.ts";
 import { parseCoupons } from "../server/coupons.ts";
 import { parseEndsAt } from "../server/notices.ts";
 import { SCHEDULE, describeTiming, findPhase, listCurrent, parseEnd } from "../shared/schedule.ts";
+import { SAFES, SEWERS, placeOnMap } from "../shared/safes.ts";
 import { parseSaved } from "../src/storage.ts";
 import { makeHash, parseHash, type Route } from "../src/route.ts";
 
@@ -196,4 +197,19 @@ test("일정은 먼저 끝나는 순서로 놓이고, 끝난 것은 빠진다", 
     if (item.end !== null && item.end !== "permanent") assert.ok(parseEnd(item.end) > Date.parse(item.start), item.name);
     assert.equal(findPhase(item, Date.parse("2026-12-01")), "upcoming");
   }
+});
+
+test("금고는 번호가 네 자리이고, 지도 안에 있으며, 하수도 금고는 그 하수도 그림 안에 있다", () => {
+  assert.equal(SAFES.length, 36);
+  assert.equal(new Set(SAFES.map((s) => s.id)).size, SAFES.length);
+  assert.deepEqual(SAFES.filter((s) => !/^\d{4}$/.test(s.code) || !s.id.endsWith(s.code)), []);
+  for (const { id, spot } of SAFES) {
+    if (!spot) continue;
+    const { left, top } = placeOnMap(spot);
+    assert.ok(left > 2 && left < 98 && top > 2 && top < 98, id);
+    if (!spot.sewer) continue;
+    const { x, y, width, height } = SEWERS[spot.sewer].box;
+    assert.ok(spot.x > x && spot.x < x + width && spot.y > y && spot.y < y + height, id);
+  }
+  assert.deepEqual(["images/map/city.webp", ...Object.values(SEWERS).map((s) => s.image)].filter((path) => !existsSync(join(import.meta.dirname, "../public", path))), []);
 });

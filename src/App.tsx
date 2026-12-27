@@ -12,6 +12,7 @@ import { EditView, WriteView } from "./PostForm.tsx";
 import { PostListView } from "./PostListView.tsx";
 import { PostView } from "./PostView.tsx";
 import { RosterView } from "./RosterView.tsx";
+import { SafesView } from "./SafesView.tsx";
 import { makeHash, useRoute, type MenuRoute, type Route } from "./route.ts";
 import type { Saved } from "./storage.ts";
 import { TierView } from "./TierView.tsx";
@@ -19,7 +20,7 @@ import { useSaved } from "./useSaved.ts";
 
 /** 뒤의 이름들은 같은 메뉴에 속한 화면이다. */
 const TABS: [MenuRoute, string, Route["tab"][]][] = [
-  [{ tab: "lobby" }, "로비", []], [{ tab: "character", id: CHARACTERS[0]!.id }, "내 캐릭터", []], [{ tab: "party", shared: null }, "파티", []], [{ tab: "posts" }, "공략", ["post", "write", "edit"]], [{ tab: "tier" }, "티어표", []], [{ tab: "items" }, "아이템", []], [{ tab: "news" }, "일정", []],
+  [{ tab: "lobby" }, "로비", []], [{ tab: "character", id: CHARACTERS[0]!.id }, "내 캐릭터", []], [{ tab: "party", shared: null }, "파티", []], [{ tab: "posts" }, "공략", ["post", "write", "edit"]], [{ tab: "tier" }, "티어표", []], [{ tab: "items" }, "아이템", []], [{ tab: "news" }, "일정", []], [{ tab: "safes" }, "금고", []],
 ];
 
 function Header({ tab, account }: { tab: Route["tab"] | undefined; account: Account }) {
@@ -47,6 +48,7 @@ function Screen({ route, account, guides, saved, onSave }: ScreenProps) {
     case "tier": return <TierView guides={guides} roster={saved.roster} />;
     case "items": return <ItemsView guides={guides} roster={saved.roster} />;
     case "news": return <NewsView />;
+    case "safes": return <SafesView />;
     case "account": return <AccountView account={account} saved={saved} />;
     case "posts": return <PostListView />;
     case "post": return <PostView id={route.id} account={account} context={context} onPick={pickParty} />;
@@ -71,7 +73,7 @@ export function App() {
           : account.status === "error" ? <p className="empty">계정의 기록을 읽지 못했습니다. {account.message} <button className="key" onClick={leaveAccount}>로그아웃</button></p>
           : <Screen route={route} account={account} guides={guides.data.guides} saved={saved} onSave={setSaved} />}
       </main>
-      <footer>실버 팰리스의 비공식 팬 제작물입니다. 캐릭터, 동기, 깨달음, 장비 그림의 권리는 게임사에 있습니다.</footer>
+      <footer>실버 팰리스의 비공식 팬 제작물입니다. 캐릭터, 동기, 깨달음, 장비, 지도 그림의 권리는 게임사에 있습니다.</footer>
     </>
   );
 }
