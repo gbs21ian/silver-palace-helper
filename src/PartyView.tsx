@@ -21,7 +21,7 @@ function MatchLine({ match }: { match: TeamMatch }) {
 function ScoreDetails({ score }: { score: PartyScore }) {
   return (
     <>
-      <p className="scoreline"><b>{score.total}점</b> 육성 {score.growth}/50, 파티 순위표 {score.ranking}/30
+      <p className="scoreline"><b>{score.total}점</b> 육성 {score.growth}/60, 파티 순위표 {score.ranking}/40
         {!score.hasBreaker && <em> 제압 없음</em>}{!score.hasHealer && <em> 힐러 없음</em>}
       </p>
       {score.match ? <MatchLine match={score.match} /> : <p className="hint">순위표에 비슷한 조합이 없습니다.</p>}

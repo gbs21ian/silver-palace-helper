@@ -21,7 +21,7 @@ export function calculateMemberGrowth(id: string, { roster, guides }: Pick<Party
 function scoreGrowth(members: string[], { roster, guides }: PartyContext): number {
   const weights = members.map((id) => GROWTH_WEIGHT[guides[id]!.role]);
   const sum = members.reduce((total, id, i) => total + calculateMemberGrowth(id, { roster, guides }) * weights[i]!, 0);
-  return Math.round((sum / weights.reduce((a, b) => a + b, 0)) * 0.5);
+  return Math.round((sum / weights.reduce((a, b) => a + b, 0)) * 0.6);
 }
 
 /** 딜러가 같고 3명 이상 겹치는 순위표 파티 중 점수가 가장 높은 것을 찾는다. */
@@ -33,9 +33,9 @@ function findTeamMatch(members: string[]): TeamMatch | null {
   return matches.sort((a, b) => scoreMatch(b) - scoreMatch(a))[0] ?? null;
 }
 
-/** 순위표와 같으면 상대 DPS만큼 최대 30점, 한 명이 다르면 그 절반 */
+/** 순위표와 같으면 상대 DPS만큼 최대 40점, 한 명이 다르면 그 절반 */
 function scoreMatch(match: TeamMatch): number {
-  return Math.round(match.team.dps * (match.isExact ? 0.3 : 0.15));
+  return Math.round(match.team.dps * (match.isExact ? 0.4 : 0.2));
 }
 
 export function scoreParty(members: string[], context: PartyContext): PartyScore {

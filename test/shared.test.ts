@@ -78,7 +78,7 @@ test("순위표 파티는 딜러 1명을 포함한 서로 다른 4명이고 DPS 
 test("육성도가 같으면 모든 딜러에게 순위표 1위 파티를 추천한다", () => {
   const parties = recommendParties(contextOf(makeRoster(Object.keys(guides))), false);
   assert.equal(parties.length, 5);
-  for (const p of parties) assert.deepEqual([p.match!.rank, p.match!.isExact, p.ranking], [1, true, 30], p.members.join());
+  for (const p of parties) assert.deepEqual([p.match!.rank, p.match!.isExact, p.ranking], [1, true, 40], p.members.join());
 });
 
 test("힐러 조건을 켜면 힐러가 있는 최상위 파티를 추천한다", () => {
