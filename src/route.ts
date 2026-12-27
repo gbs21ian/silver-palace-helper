@@ -6,7 +6,7 @@ export type Route = { tab: "lobby" } | { tab: "character"; id: string } | { tab:
   | { tab: "posts" } | { tab: "post"; id: string } | { tab: "write" } | { tab: "edit"; id: string };
 
 /** 메뉴에 문양과 함께 나오는 화면 */
-export type MenuRoute = Exclude<Route, { tab: "lobby" | "post" | "edit" }>;
+export type MenuRoute = Exclude<Route, { tab: "post" | "edit" }>;
 
 export function makeHash(route: Route): string {
   if (route.tab === "lobby") return "#/";

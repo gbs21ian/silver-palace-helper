@@ -26,6 +26,7 @@ const SHAPES: Record<IconName, ReactNode> = {
   character: <><circle cx="8.5" cy="4.5" r="3" /><circle cx="15.8" cy="4.5" r="2.3" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M2.5 9.500h5L12 18l4.5-8.500h5L13.5 23h-3z" /></>,
   party: <><path d="M6.5 1L11 5.5 6.5 10 2 5.500z" /><path d="M17.5 1L22 5.5 17.5 10 13 5.500z" fill="none" stroke="currentColor" strokeWidth="1.4" /><path d="M2 13l4.5 4.500L11 13v9H2zM13 13l4.5 4.500L22 13v9h-9z" /></>,
   tier: <path d="M12 2l3 7 7-4-2.5 12h-15L2 5l7 4zM4.5 19h15v2.500h-15z" />,
+  lobby: <path fillRule="evenodd" d="M12 1l11 9.500-1.500 1.700L20 11v11h-6v-6.500a2 2 0 0 0-4 0V22H4V11l-1.500 1.200L1 10.500zM12 6.500l1.800 2.200L12 11l-1.800-2.300z" />,
   posts: <><path fillRule="evenodd" d="M3 3c3.5-1.5 6.5-1 9 1 2.5-2 5.5-2.5 9-1v16c-3.5-1.3-6.5-.8-9 1.200C9.5 18.2 6.5 17.7 3 19zM5 4.700v11.700c2.2-.5 4.2-.2 6 .8V5.700C9.2 4.5 7.2 4.2 5 4.700z" /></>,
   write: <><path d="M21.5 1C13 2 7.5 7 5 15l2.2 2.200C15 14.8 20.5 9.5 21.5 1zM4.2 16.500L6 18.3 2.5 20z" /><path d="M9 20h13v2H6z" /></>,
   account: <><path d="M12 1l4.5 5.500L12 12 7.5 6.500z" /><path d="M2.5 23c.5-6 4-9.5 9.5-9.500s9 3.5 9.5 9.500z" /></>,

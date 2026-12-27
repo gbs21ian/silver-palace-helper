@@ -168,12 +168,12 @@ meter { width:100%; height:4px; appearance:none; border:0; background:#ffffff30;
 
 @media (max-width:1240px) { main > .list { flex-wrap:wrap; justify-content:flex-start; } }
 @media (max-width:1080px) {
-  header { gap:8px 14px; } header nav { gap:12px; } header nav a { gap:7px; } .me { padding:0 10px; }
+  header { gap:8px 14px; } header nav { gap:10px; } header nav a { flex-direction:column; gap:7px; font-size:13px; min-width:56px; } .me { padding:0 10px; }
   .stage { grid-template-columns:316px 1fr; } .lobby { grid-template-columns:1fr 400px; } .lobby nav { grid-column:2; } .lobby .player { grid-column:1; } .lobby .figure { left:25%; } .stage:not(.lobby) .figure { left:auto; right:-90px; top:0; bottom:auto; margin:0; } .stage:not(.lobby)::before { bottom:auto; top:590px; height:1200px; border-radius:50% 50% 0 0/150px 150px 0 0; background:linear-gradient(#a3a3c9,#3a3c6c 200px,#1b1e42 460px); } .gearing { grid-column:1; } .stage::after { left:62%; }
   .loadout { grid-template-columns:minmax(0,1fr); } article { grid-template-columns:auto minmax(0,1fr); } article > button { grid-column:2; justify-self:start; } .filters { flex-wrap:wrap; }
 }
 @media (max-width:700px) {
-  header, main, footer { padding-left:16px; padding-right:16px; } header { flex-direction:column; align-items:stretch; gap:12px; } header { position:relative; } .me { position:absolute; right:16px; top:14px; } header nav { justify-content:space-between; gap:2px; } header nav a { flex-direction:column; gap:7px; font-size:13px; min-width:56px; }
+  header, main, footer { padding-left:16px; padding-right:16px; } header { flex-direction:column; align-items:stretch; gap:12px; } header { position:relative; } .me { position:absolute; right:16px; top:14px; } header nav { justify-content:space-between; gap:0; } header nav a { min-width:52px; }
   .filters { gap:8px 16px; } .filters input[type=search] { flex:1; min-width:0; } .elements { order:2; width:100%; padding:0; } .elements button { flex:1; flex-direction:column; justify-content:center; gap:2px; padding:6px 0; font-size:12px; }
   main > .list { flex-wrap:nowrap; overflow-x:auto; margin:0 -16px 6px; padding:0 16px 6px; } .tiles .tile { width:64px; } .tiles .portrait { max-width:52px; }
   .stage { display:block; margin:0 -16px; padding:18px 16px 24px; border-width:1px 0; min-height:0; } .stage .figure { position:relative; right:auto; bottom:auto; display:block; width:100%; height:400px; margin:0 0 -40px; } .stage::before { bottom:auto; top:350px; height:1200px; border-radius:50% 50% 0 0/110px 110px 0 0; background:linear-gradient(#a3a3c9,#3a3c6c 170px,#1b1e42 460px); } .stage::after { left:50%; top:20px; }
