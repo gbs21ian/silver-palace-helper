@@ -4,7 +4,7 @@ import { ITEMS, findItems, findSignatureMotive, type ItemKind } from "../shared/
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CHARACTERS, getCharacter } from "../shared/characters.ts";
-import { buildReport, findMentions, type JudgedPost, type Post, type Rating } from "../shared/community.ts";
+import { buildReport, findMentions, type Post } from "../shared/community.ts";
 import { NEW_GROWTH, calculateGrowth, listNextSteps, type Roster } from "../shared/growth.ts";
 import { parseGuideRows } from "../shared/guide.ts";
 import { parsePartyNote } from "../shared/partyNote.ts";
@@ -102,17 +102,13 @@ test("딜러가 없거나 인원이 모자라면 추천이 없다", () => {
   assert.deepEqual(recommendParties(contextOf(makeRoster(["rex", "grimm", "gratia"])), false), []);
 });
 
-test("평가 글 3개부터 티어를 매기고 평가의 세기를 반영한다", () => {
-  const judge = (id: string, rating: Rating, count: number): JudgedPost[] =>
-    Array.from({ length: count }, (_, i) => ({ post: makePost(`${id}${i}`, 10), verdicts: [{ id, rating, quote: "" }] }));
-  assert.equal(buildReport(judge("rex", "매우 강함", 2)).opinions.rex!.tier, null);
-  const { opinions } = buildReport([...judge("rex", "매우 강함", 3), ...judge("alf", "강함", 3), ...judge("susan", "보통", 3), ...judge("feys", "매우 약함", 3)]);
-  assert.deepEqual([opinions.rex!.tier, opinions.alf!.tier, opinions.susan!.tier, opinions.feys!.tier], ["S", "A", "B", "C"]);
-});
-
 test("일반 단어 그림은 캐릭터로 세지 않는다", () => {
   assert.deepEqual(findMentions(makePost("신데렐라 그림 그려옴")), ["cinderella"]);
-  assert.equal(buildReport([{ post: makePost("렉스 로른 그림 파티"), verdicts: [] }]).pairs["grimm+rex"], 1);
+  assert.equal(buildReport([makePost("렉스 로른 그림 파티")]).pairs["grimm+rex"], 1);
+});
+
+test("아이템은 등록 순서가 아니라 시트에 적힌 순서로 찾는다", () => {
+  assert.deepEqual(findItems("motives", "질서와 형벌의 수수께끼 (전용 동기)\n거울 속 너와 나 수수께끼").map((i) => i.names[0]), ["질서와 형벌", "거울 속 너와 나"]);
 });
 
 test("채용 횟수의 합은 파티마다 딜러를 뺀 3명씩이고, 궁합은 가장 높은 파티의 값이다", () => {
@@ -154,12 +150,12 @@ test("티어표마다 붉은 장미를 뺀 19명이 한 번씩 있고, 모두 1�
 test("시트 표기가 조금 달라도 아이템 그림을 찾고, 한 줄에 둘이면 둘 다 찾는다", () => {
   const findNames = (kind: ItemKind, text: string) => findItems(kind, text).map((item) => item.names[0]);
   assert.deepEqual(findNames("motives", "질서와 형별의 수수께끼 (고효율 동기, 5성)"), ["질서와 형벌"]);
-  assert.deepEqual(findNames("gearSets", "백년의 지식, 도시의 나사 "), ["도시의 나사", "백년의 지식"]);
+  assert.deepEqual(findNames("gearSets", "백년의 지식, 도시의 나사 "), ["백년의 지식", "도시의 나사"]);
   assert.deepEqual(findNames("epiphanies", "ㄴ정화 딜러와 사용 시"), []);
   assert.equal(findSignatureMotive("형식주의 수수께끼 (전 동기)\n생사공존의 수수께끼 (전용 동기)")?.names[0], "생사 공존");
 });
 
 test("등록한 모든 캐릭터와 아이템의 그림 파일이 있다", () => {
-  const paths = [...CHARACTERS.map((c) => `images/characters/${c.id}.webp`), ...Object.values(ITEMS).flat().map((item) => item.image)];
+  const paths = [...CHARACTERS.flatMap((c) => [`images/characters/${c.id}.webp`, `images/posters/${c.id}.webp`]), ...Object.values(ITEMS).flat().map((item) => item.image)];
   assert.deepEqual(paths.filter((path) => !existsSync(join(import.meta.dirname, "../public", path))), []);
 });

@@ -39,12 +39,10 @@ function scoreMatch(match: TeamMatch): number {
   return Math.round(match.team.dps * (match.isExact ? 0.3 : 0.15));
 }
 
-/** 여론 점수(-10~10)와 함께 언급된 글 수(0~10)를 더한다. */
+/** 함께 언급된 글 수만큼 최대 10점 */
 function scoreCommunity(members: string[], report: CommunityReport): number {
-  const opinion = members.reduce((sum, id) => sum + report.opinions[id]!.score, 0) / members.length;
-  let together = 0;
-  members.forEach((a, i) => members.slice(i + 1).forEach((b) => { together += report.pairs[makePairKey(a, b)] ?? 0; }));
-  return Math.round(opinion * 10 + Math.min(10, together));
+  const together = members.flatMap((a, i) => members.slice(i + 1).map((b) => report.pairs[makePairKey(a, b)] ?? 0));
+  return Math.min(10, together.reduce((sum, count) => sum + count, 0));
 }
 
 export function scoreParty(members: string[], context: PartyContext): PartyScore {

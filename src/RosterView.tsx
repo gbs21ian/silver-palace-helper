@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CHARACTERS, ELEMENTS, getCharacter, type Character, type Element } from "../shared/characters.ts";
 import { GEAR_SLOTS, MAX_BREAKTHROUGH, MAX_LEVEL, MAX_SKILL, NEW_GROWTH, calculateGrowth, listNextSteps, type Growth, type Roster } from "../shared/growth.ts";
 import { ROLES, SKILL_NAMES, type Guide, type GuideBook, type SkillLevels } from "../shared/guide.ts";
-import { findItems, findSignatureMotive, type ItemKind } from "../shared/items.ts";
+import { findItems, type ItemKind } from "../shared/items.ts";
 import { listRankedTeams } from "../shared/teams.ts";
 import { CharacterLink } from "./CharacterLink.tsx";
 import { ItemList } from "./ItemList.tsx";
@@ -48,11 +48,6 @@ function GrowthForm({ growth, guide, onChange }: { growth: Growth; guide: Guide;
       <ItemToggle label="추천 깨달음 장착" kind="epiphanies" text={guide.epiphany} checked={growth.hasEpiphany} onChange={(hasEpiphany) => onChange({ ...growth, hasEpiphany })} />
     </div>
   );
-}
-
-function SignatureArt({ guide }: { guide: Guide }) {
-  const motive = findSignatureMotive(guide.motives);
-  return motive && <figure><img src={motive.image} alt="" /><figcaption>전용 동기<b>{motive.names[0]}</b></figcaption></figure>;
 }
 
 function RecommendedItems({ guide }: { guide: Guide }) {
@@ -141,7 +136,7 @@ export function RosterView({ selected, guides, roster, onChange, onPickParty }: 
   const guide = guides[selected]!;
   const growth = roster[selected];
   const teams = listRankedTeams().filter((entry) => entry.team.members.includes(selected));
-  const { name, englishName, element, rarity } = getCharacter(selected);
+  const { name, element, rarity } = getCharacter(selected);
   const removeSelected = () => onChange(Object.fromEntries(Object.entries(roster).filter(([id]) => id !== selected)));
   const steps = growth ? listNextSteps(growth, guide) : [];
 
@@ -150,9 +145,8 @@ export function RosterView({ selected, guides, roster, onChange, onPickParty }: 
       <CharacterList guides={guides} roster={roster} selected={selected} />
       <section className="detail">
         <div className="stage" data-element={element}>
-          <span className="ghost" aria-hidden="true">{englishName}</span>
           <div className="who"><Portrait id={selected} /><div><h2>{name}</h2><span className="stars" role="img" aria-label={`${rarity}성`} style={{ width: `${rarity * 1.25}em` }} /><p>{element}, {guide.style}</p></div></div>
-          <SignatureArt guide={guide} />
+          <img className="poster" src={`images/posters/${selected}.webp`} alt="" width="600" height="1200" />
           {growth ? <GrowthForm key={selected} growth={growth} guide={guide} onChange={(next) => onChange({ ...roster, [selected]: next })} />
             : <p className="invite">보유 캐릭터로 등록하면 육성 상황을 적고 다음에 할 일을 볼 수 있습니다.</p>}
           <div className="actions">

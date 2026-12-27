@@ -4,7 +4,7 @@ export type ItemKind = "motives" | "epiphanies" | "gearSets";
 /** names의 첫 값이 화면에 쓰는 이름이고, 나머지는 시트에서 다르게 적은 표기다. */
 export type Item = { image: string; names: [string, ...string[]] };
 
-/** 그림 출처: 동기는 아카라이브 캐릭터 도감 1.0, 깨달음과 장비 세트는 이잘키 시트(2026-12-27 확인). */
+/** 그림 출처: 동기는 아카라이브 캐릭터 도감 1.0, 장비 세트는 이잘키 시트, 깨달음과 "되살아난 시체", "죽은 자의 강령" 동기는 gacha.gg(2026-12-27 확인). */
 export const ITEMS: Record<ItemKind, Item[]> = {
   motives: [
     { image: "images/motives/01.webp", names: ["거울 속 너와 나"] },
@@ -47,6 +47,8 @@ export const ITEMS: Record<ItemKind, Item[]> = {
     { image: "images/motives/38.webp", names: ["피터팬"] },
     { image: "images/motives/39.webp", names: ["한낮의 꿈"] },
     { image: "images/motives/40.webp", names: ["형식주의"] },
+    { image: "images/motives/41.webp", names: ["되살아난 시체"] },
+    { image: "images/motives/42.webp", names: ["죽은 자의 강령"] },
   ],
   epiphanies: [
     { image: "images/epiphanies/01.webp", names: ["다이아몬드 목걸이"] },
@@ -103,10 +105,11 @@ function normalizeName(text: string): string {
   return text.replace(/[\s,]/g, "");
 }
 
-/** 시트의 한 줄에 이름이 나온 아이템을 모두 찾는다. */
+/** 시트 문구에 이름이 나온 아이템을 나온 순서대로 찾는다. 첫 번째가 시트의 1순위 추천이다. */
 export function findItems(kind: ItemKind, text: string): Item[] {
   const target = normalizeName(text);
-  return ITEMS[kind].filter((item) => item.names.some((name) => target.includes(normalizeName(name))));
+  const locate = (item: Item) => Math.min(...item.names.map((name) => target.indexOf(normalizeName(name))).filter((at) => at >= 0));
+  return ITEMS[kind].filter((item) => Number.isFinite(locate(item))).sort((a, b) => locate(a) - locate(b));
 }
 
 export function findSignatureMotive(motives: string): Item | undefined {

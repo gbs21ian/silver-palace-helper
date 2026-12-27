@@ -6,14 +6,12 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "collect": "node --env-file-if-exists=.env server/collect.ts",
+    "collect": "node server/collect.ts",
     "start": "vite build && vite preview",
     "check": "tsc --noEmit",
     "test": "node --test test/*.test.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
-    "@fontsource/cinzel": "^6.0.0",
     "@fontsource/noto-serif-kr": "^6.0.0",
     "csv-parse": "^7.0.3",
     "node-html-parser": "^9.0.23",

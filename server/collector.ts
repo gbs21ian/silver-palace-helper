@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
-import type { Post, SourceStatus } from "../shared/community.ts";
+import type { Post } from "../shared/community.ts";
 import type { Board, Headline } from "./boards.ts";
 import { HttpError, fetchText } from "./fetchText.ts";
 import { readJsonFile, writeJsonFile } from "./jsonFile.ts";
@@ -17,7 +17,6 @@ export class Collector {
   private headlines: Headline[] = [];
   private bodies = new Map<string, string>();
   private collectedAt: string | null = null;
-  private error: string | null = null;
 
   constructor(board: Board, statePath: string) {
     this.board = board;
@@ -34,20 +33,12 @@ export class Collector {
     return this.headlines.flatMap((h) => (this.bodies.has(h.id) ? [{ ...h, body: this.bodies.get(h.id)! }] : []));
   }
 
-  readStatus(): SourceStatus {
-    return {
-      source: this.board.source, url: this.board.url, collectedAt: this.collectedAt, error: this.error,
-      postCount: this.headlines.length, readCount: this.headlines.filter((h) => this.bodies.has(h.id)).length,
-    };
-  }
-
   async collect(): Promise<void> {
     try {
       await this.collectHeadlines();
       await this.collectBodies();
     } catch (error) {
-      // 한 게시판이 실패해도 사이트는 나와야 하므로 상태 줄로 보여 주고, 다음 실행에서 이어받는다.
-      this.error = `수집 실패: ${(error as Error).message}`;
+      // 한 게시판이 실패해도 사이트는 나와야 하므로 수집 로그에만 남기고, 다음 실행에서 이어받는다.
       console.error(this.board.source, error);
     }
     if (this.collectedAt !== null) writeJsonFile(this.statePath, { collectedAt: this.collectedAt, headlines: this.headlines, bodies: Object.fromEntries(this.bodies) });

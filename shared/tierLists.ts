@@ -18,13 +18,6 @@ export const TIER_LISTS: TierList[] = [
     ["B", ["morgane", "susan", "cordelia", "lorin", "gucia", "alf", "feys", "bentham"]],
     ["C", ["argos", "bluetongue"]],
   ] },
-  { site: "Tooltip.GG", url: "https://tooltip.gg/ko/silver-palace/tier-list/", date: "2026-12-20", tiers: [
-    ["SS", ["cinderella"]],
-    ["S", ["tinsley", "detective", "cynthia", "gratia", "morgane", "rex"]],
-    ["A", ["feys", "firtho", "argos", "susan", "lorin", "bentham", "kaboom"]],
-    ["B", ["grimm", "alf", "gucia", "cordelia"]],
-    ["C", ["bluetongue"]],
-  ] },
   { site: "Pocket Gamer", url: "https://www.pocketgamer.com/silver-palace/tier-list/", date: "2026-12-16", tiers: [
     ["S+", ["cinderella", "tinsley"]],
     ["S", ["gratia", "rex", "cynthia"]],
