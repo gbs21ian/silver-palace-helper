@@ -141,7 +141,7 @@ export function RosterView({ selected, guides, roster, onChange, onPickParty }: 
   const guide = guides[selected]!;
   const growth = roster[selected];
   const teams = listRankedTeams().filter((entry) => entry.team.members.includes(selected));
-  const { name, element, rarity } = getCharacter(selected);
+  const { name, englishName, element, rarity } = getCharacter(selected);
   const removeSelected = () => onChange(Object.fromEntries(Object.entries(roster).filter(([id]) => id !== selected)));
   const steps = growth ? listNextSteps(growth, guide) : [];
 
@@ -150,7 +150,8 @@ export function RosterView({ selected, guides, roster, onChange, onPickParty }: 
       <CharacterList guides={guides} roster={roster} selected={selected} />
       <section className="detail">
         <div className="stage" data-element={element}>
-          <div className="who"><Portrait id={selected} /><div><h2>{name}</h2><p>{element} {rarity}성, {guide.style}</p></div></div>
+          <span className="ghost" aria-hidden="true">{englishName}</span>
+          <div className="who"><Portrait id={selected} /><div><h2>{name}</h2><span className="stars" role="img" aria-label={`${rarity}성`} style={{ width: `${rarity * 1.25}em` }} /><p>{element}, {guide.style}</p></div></div>
           <SignatureArt guide={guide} />
           {growth ? <GrowthForm key={selected} growth={growth} guide={guide} onChange={(next) => onChange({ ...roster, [selected]: next })} />
             : <p className="invite">보유 캐릭터로 등록하면 육성 상황을 적고 다음에 할 일을 볼 수 있습니다.</p>}
