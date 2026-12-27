@@ -7,6 +7,7 @@ import { Lineup } from "./Lineup.tsx";
 import { Portrait } from "./Portrait.tsx";
 import { RankedTeams } from "./RankedTeams.tsx";
 import { makeHash } from "./route.ts";
+import { SynergyTable } from "./SynergyTable.tsx";
 
 function MatchLine({ match }: { match: TeamMatch }) {
   return (
@@ -127,6 +128,7 @@ export function PartyView({ context, shared, party, onChange, onPickParty }: Par
         ))}</div>
       </section>
       <RankingSection context={context} onPick={onPickParty} />
+      <SynergyTable guides={guides} />
     </>
   );
 }

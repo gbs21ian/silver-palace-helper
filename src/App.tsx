@@ -40,7 +40,7 @@ export function App() {
           : route === null ? <p className="empty">링크를 열 수 없습니다. {error}</p>
           : route.tab === "character" ? <RosterView selected={route.id} guides={guides.data.guides} roster={saved.roster} onChange={(roster) => setSaved({ ...saved, roster })} onPickParty={pickParty} />
           : route.tab === "party" ? <PartyView context={{ roster: saved.roster, guides: guides.data.guides, report }} shared={route.shared} party={saved.party} onChange={(party) => setSaved({ ...saved, party })} onPickParty={pickParty} />
-          : route.tab === "tier" ? <TierView guides={guides.data.guides} report={report} />
+          : route.tab === "tier" ? <TierView guides={guides.data.guides} roster={saved.roster} />
           : <ItemsView guides={guides.data.guides} roster={saved.roster} />}
       </main>
       <footer>실버 팰리스의 비공식 팬 제작물입니다. 캐릭터, 동기, 깨달음, 장비 그림의 권리는 게임사에 있습니다.</footer>

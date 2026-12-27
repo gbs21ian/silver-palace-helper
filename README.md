@@ -1,6 +1,6 @@
 # 실팰 수첩
 
-실버 팰리스 육성 상황을 입력하면 육성 방향, 파티 추천, 티어 비교를 보여 주는 사이트입니다.
+실버 팰리스 육성 상황을 입력하면 육성 방향, 파티 추천, 티어표를 보여 주는 사이트입니다.
 
 실버 팰리스의 비공식 팬 제작물이며 비상업적으로 운영합니다.
 
@@ -28,7 +28,7 @@ npm start
 
 ## AI 판정 설정
 
-여론 티어는 Claude API로 글을 읽어 매깁니다. 사용료가 듭니다. 둘 중 한 가지로 인증합니다.
+파티 점수의 커뮤니티 항목은 Claude API로 글을 읽어 매깁니다. 사용료가 듭니다. 둘 중 한 가지로 인증합니다.
 
 ```bash
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
@@ -51,10 +51,10 @@ API 키를 쓰려면 이 폴더에 `.env` 파일을 만들고 `ANTHROPIC_API_KEY
 | 내용 | 출처 | 갱신 |
 |---|---|---|
 | 스킬·동기·깨달음·장비 | 아카라이브 채널 이잘키 시트 | 수집할 때마다 |
-| 여론 티어, 함께 언급된 조합 | 디시 개념글, 아카 정보/공략 탭을 AI가 판정 | 수집할 때마다 |
+| 캐릭터 여론, 함께 언급된 조합 | 디시 개념글, 아카 정보/공략 탭을 AI가 판정 | 수집할 때마다 |
 | 파티 순위와 상대 DPS | 아카라이브 캐릭터 도감 1.0 (이미지) | 수동: `shared/teams.ts` |
-| 사이트별 티어 비교 | 게임와이, kimkkong, Tooltip.GG, Pocket Gamer, Beebom, gacha.gg | 수동: `shared/tierLists.ts` |
+| 티어표(6개를 하나로 합산) | 게임와이, kimkkong, Tooltip.GG, Pocket Gamer, Beebom, gacha.gg | 수동: `shared/tierLists.ts` |
 
 - 육성 정보는 브라우저의 localStorage에만 저장됩니다.
-- 커뮤니티 글 본문은 다시 요청하지 않으려고 `data`에만 저장하고 git과 사이트에는 올리지 않습니다. 화면에는 제목, 링크, 근거 문장만 나옵니다.
+- 커뮤니티 글 본문은 다시 요청하지 않으려고 `data`에만 저장하고 git과 사이트에는 올리지 않습니다.
 - 신규 캐릭터는 `shared/characters.ts`에 추가합니다.

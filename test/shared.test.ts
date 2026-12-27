@@ -148,6 +148,7 @@ test("티어표마다 붉은 장미를 뺀 19명이 한 번씩 있고, 모두 1�
   const consensus = buildTierConsensus();
   assert.equal(consensus[0]!.id, "cinderella");
   assert.equal(consensus.at(-1)!.id, "bluetongue");
+  assert.deepEqual(consensus.filter((c) => c.tier === "S").map((c) => c.id).sort(), ["cinderella", "cynthia", "detective", "gratia", "rex", "tinsley"]);
 });
 
 test("시트 표기가 조금 달라도 아이템 그림을 찾고, 한 줄에 둘이면 둘 다 찾는다", () => {
