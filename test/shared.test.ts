@@ -10,6 +10,7 @@ import { parsePartyNote } from "../shared/partyNote.ts";
 import { findNextInvestment, recommendParties, scoreParty } from "../shared/party.ts";
 import { DEALERS, TEAM_COUNT, TEAM_RANKINGS, buildSynergyTable } from "../shared/teams.ts";
 import { TIER_LISTS, buildTierConsensus } from "../shared/tierLists.ts";
+import { parseSaved } from "../src/storage.ts";
 import { makeHash, parseHash, type Route } from "../src/route.ts";
 
 // 시트 1.0의 전투 스타일, 스킬 레벨, 핵심 돌파, 추천 파티 칸을 그대로 옮긴 표본
@@ -59,7 +60,7 @@ test("서포터는 스킬 1레벨이 목표라서 스킬 단계를 띄우지 않
   const steps = listNextSteps(NEW_GROWTH, guides.cynthia!);
   assert.equal(steps.some((s) => s.title.startsWith("스킬")), false);
   assert.equal(steps.at(-1)!.title, "다음 핵심 돌파 1돌");
-  assert.equal(calculateGrowth({ level: 80, skills: [1, 1, 1, 1], breakthrough: 0, hasMotive: true, hasEpiphany: true, setPieces: 4 }, guides.cynthia!), 100);
+  assert.equal(calculateGrowth({ level: 80, skills: [1, 1, 1, 1], breakthrough: 0, hasMotive: true, hasEpiphany: true, gearPieces: [true, true, true, true] }, guides.cynthia!), 100);
 });
 
 const contextOf = (roster: Roster) => ({ roster, guides });
@@ -89,7 +90,7 @@ test("힐러 조건을 켜면 힐러가 있는 최상위 파티를 추천한다"
 test("육성 차이가 크면 순위가 낮아도 키운 캐릭터를 쓴다", () => {
   const roster = makeRoster(["rex", "tinsley", "lorin", "grimm", "gratia"]);
   roster.tinsley = NEW_GROWTH;
-  roster.lorin = { level: 80, skills: [10, 7, 7, 5], breakthrough: 0, hasMotive: true, hasEpiphany: true, setPieces: 4 };
+  roster.lorin = { level: 80, skills: [10, 7, 7, 5], breakthrough: 0, hasMotive: true, hasEpiphany: true, gearPieces: [true, true, true, true] };
   const [best] = recommendParties(contextOf(roster), false);
   assert.ok(best!.members.includes("lorin") && !best!.members.includes("tinsley"));
 });
@@ -156,4 +157,13 @@ test("서버 규칙의 캐릭터 목록이 등록된 캐릭터와 같다", () =>
   const rules = readFileSync("firestore.rules", "utf8");
   const ids = rules.slice(rules.indexOf("members.hasOnly(["), rules.indexOf("]);")).match(/[a-z]+(?=')/g);
   assert.deepEqual(ids, CHARACTERS.map((c) => c.id));
+});
+
+test("개수로 적은 예전 장비 기록은 앞쪽 부위부터 켠 기록으로 옮긴다", () => {
+  const { gearPieces: _, ...rest } = NEW_GROWTH;
+  const party = [null, null, null, null];
+  assert.deepEqual(parseSaved({ roster: { rex: { ...rest, setPieces: 3 } }, party }).roster.rex, { ...rest, gearPieces: [true, true, true, false] });
+  const saved = { roster: { rex: { ...rest, gearPieces: [true, false, false, true] } }, party };
+  assert.deepEqual(parseSaved(saved), saved);
+  assert.throws(() => parseSaved({ roster: { rex: { ...rest, gearPieces: [true] } }, party }), /rex/);
 });

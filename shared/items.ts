@@ -1,4 +1,4 @@
-import { GEAR_SLOTS } from "./growth.ts";
+import { GEAR_SLOT_NAMES } from "./growth.ts";
 import type { GuideBook } from "./guide.ts";
 
 export type ItemKind = "motives" | "epiphanies" | "gearSets";
@@ -102,9 +102,9 @@ export const ITEMS: Record<ItemKind, Item[]> = {
   ],
 };
 
-/** 장비 세트의 image는 머리 그림이다. 머리, 목걸이, 보조 무기, 장신구 순서로 네 부위의 그림을 돌려준다. */
+/** 장비 세트의 image는 머리 그림이다. GEAR_SLOT_NAMES 순서로 네 부위의 그림을 돌려준다. */
 export function listPieceImages(gearSet: Item): string[] {
-  return Array.from({ length: GEAR_SLOTS }, (_, i) => gearSet.image.replace("-1.webp", `-${i + 1}.webp`));
+  return GEAR_SLOT_NAMES.map((_, i) => gearSet.image.replace("-1.webp", `-${i + 1}.webp`));
 }
 
 function normalizeName(text: string): string {

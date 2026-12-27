@@ -1,4 +1,4 @@
-import { GEAR_SLOTS, MAX_BREAKTHROUGH, MAX_LEVEL, MAX_SKILL, type Growth } from "../shared/growth.ts";
+import { GEAR_SLOT_NAMES, MAX_BREAKTHROUGH, MAX_LEVEL, MAX_SKILL, countPieces, type GearPieces, type Growth } from "../shared/growth.ts";
 import { SKILL_NAMES, type Guide, type SkillLevels } from "../shared/guide.ts";
 import { findItems, listPieceImages, type ItemKind } from "../shared/items.ts";
 import { Icon } from "./Icon.tsx";
@@ -59,6 +59,19 @@ function EquipCard({ title, kind, text, isEquipped, onChange }: EquipCardProps) 
   );
 }
 
+type PieceTogglesProps = { pieces: GearPieces; images: string[]; onChange: (pieces: GearPieces) => void };
+
+function PieceToggles({ pieces, images, onChange }: PieceTogglesProps) {
+  const togglePiece = (index: number) => onChange(pieces.map((isOn, i) => (i === index ? !isOn : isOn)) as GearPieces);
+  return (
+    <div className="pieces">
+      {GEAR_SLOT_NAMES.map((name, i) => (
+        <button key={name} aria-pressed={pieces[i]} aria-label={name} title={name} onClick={() => togglePiece(i)}>{images[i] && <img src={images[i]} alt="" />}</button>
+      ))}
+    </div>
+  );
+}
+
 export function EquipPanel({ growth, guide, onChange }: GrowthPanelProps) {
   const gear = findItems("gearSets", guide.gearSet)[0];
   return (
@@ -68,8 +81,8 @@ export function EquipPanel({ growth, guide, onChange }: GrowthPanelProps) {
         <EquipCard title="깨달음" kind="epiphanies" text={guide.epiphany} isEquipped={growth.hasEpiphany} onChange={(hasEpiphany) => onChange({ ...growth, hasEpiphany })} />
       </div>
       <div className="gear">
-        <p><small>장비 세트 {growth.setPieces}/{GEAR_SLOTS}</small><b>{gear ? gear.names[0] : "시트 추천"}</b></p>
-        <Pips label="세트 부위" shape="slot" min={0} max={GEAR_SLOTS} value={growth.setPieces} images={gear && listPieceImages(gear)} onChange={(setPieces) => onChange({ ...growth, setPieces })} />
+        <p><small>장비 세트 {countPieces(growth)}/{GEAR_SLOT_NAMES.length}</small><b>{gear ? gear.names[0] : "시트 추천"}</b></p>
+        <PieceToggles pieces={growth.gearPieces} images={gear ? listPieceImages(gear) : []} onChange={(gearPieces) => onChange({ ...growth, gearPieces })} />
       </div>
     </>
   );
