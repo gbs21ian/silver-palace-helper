@@ -1,0 +1,30 @@
+{
+  "name": "silver-palace-helper",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "collect": "node --env-file-if-exists=.env server/collect.ts",
+    "start": "vite build && vite preview",
+    "check": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource/hahmlet": "^6.0.0",
+    "csv-parse": "^7.0.3",
+    "node-html-parser": "^9.0.23",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

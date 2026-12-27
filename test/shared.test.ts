@@ -1,0 +1,130 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { ITEMS, findItems, findSignatureMotive, type ItemKind } from "../shared/items.ts";
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { CHARACTERS, getCharacter } from "../shared/characters.ts";
+import { buildReport, findMentions, type JudgedPost, type Post, type Rating } from "../shared/community.ts";
+import { NEW_GROWTH, calculateGrowth, listNextSteps, type Roster } from "../shared/growth.ts";
+import { parseGuideRows } from "../shared/guide.ts";
+import { recommendParties } from "../shared/party.ts";
+import { TEAM_COUNT, TEAM_RANKINGS, countTeamUsage } from "../shared/teams.ts";
+
+// 시트 1.0의 전투 스타일, 스킬 레벨, 핵심 돌파, 추천 파티 칸을 그대로 옮긴 표본
+const SHEET: Record<string, [string, string, string, string]> = {
+  "신데렐라": ["스킬 딜러", "10, 10, 10, 5\n\n 평타 = 스킬", "1, 2, 6", "코델리아 (틴슬리)\n신시아 2세 (붉은 장미)\n그라티아 (퍼소)"],
+  "붉은 장미": ["스킬 서포터", "1, 1, 1, 1", "1, 5, 6", "연소파티 1순위 서포터\n\n(신데렐라, 알프)"],
+  "알프": ["공명 딜러", "10, 10, 10, 5", "4, 6", "코델리아\n모르가네\n그라티아 (퍼소)"],
+  "코델리아": ["스킬 제압", "10, 7, 7, 5", "2, 5", "연소파티 격파요원\n\n(신데렐라, 알프)"],
+  "그라티아": ["생존 힐러", "1, 10, 1, 1", "2", "모든 파티 사용가능\n\n(만능 힐러, 서포터)"],
+  "아르고스": ["전장 서포터", "1, 1, 1, 1", "1, 5", "벤담 파티 서포터\n\n(현시점 대체 불가)"],
+  "벤담": ["공명 딜러", "10, 10, 10, 5", "1, 3", "아르고스\n틴슬리 (구시아)\n그라티아 (퍼소)"],
+  "렉스": ["공명 딜러", "7, 10, 10, 5", "2, 5, 6", "틴슬리 (로른, 구시아)\n그림 (모르가네)\n그라티아 (퍼소)"],
+  "로른": ["공명 제압", "10, 7, 7, 5", "5, 6", "틴슬리 없을 시\n제압의 신\n(연소팟은 코델리아)"],
+  "그림": ["전장 서포터", "1, 1, 1, 1", "2, 5", "렉스 팟 서포터"],
+  "탐정": ["스킬 딜러", "7 ~ 10, 10, 10, 5", "-", "틴슬리 (로른)\n수잔\n페시 (그라티아, 퍼소)"],
+  "수잔": ["전장 서포터", "1, 1, 1, 1", "1", "탐정팟 대체불가 서포터"],
+  "페시": ["생존 힐러", "1, 10, 1, 1", "1 (중요)", "탐정팟 힐러"],
+  "퍼소": ["생존 힐러", "1, 10, 1, 1", "1, 2", "블루텅 파티 힐러\n다른 파티에서는 밀림"],
+  "덜커덩 팀장": ["스킬 제압", "7, 7, 7, 5", "2, 5", "블루텅 파티 격파요원"],
+  "블루텅": ["전장 서포터", "1, 1, 1, 1", "1, 5, 6", "덜커덕 팀장\n구시아\n퍼소"],
+  "신시아 2세": ["전장 서포터", "1, 1, 1, 1", "1, 3, 5", "현시점 신데렐라 팟 서포터\n붉은 장미 출시 이후\n포지션 재검토"],
+  "구시아": ["공명 서포터", "1, 1, 1, 1", "1, 2", "벤담, 블루텅 파티 서포터\n대부분 틴슬리와 세트로 출격"],
+  "틴슬리": ["공명 제압", "10, 10, 10, 5", "2", "탐정, 렉스팟\n1순위 격파요원\n벤담, 신데렐라 사용 가능"],
+  "모르가네": ["공명 서포터", "1, 1, 1, 1", "2", "현시점 알프팟에서\n유일하게 사용 중"],
+};
+const HEADER = ["캐릭명", "특성", "전투 스타일", "스킬 레벨"];
+const makeRows = (sheet: typeof SHEET) => [HEADER, ...Object.entries(sheet).flatMap(([name, [style, skills, core, party]]) =>
+  [["", "히어로", style, skills, "", "", "", "", core, party], [], [name]]), ["미출시", "가디언", "미공개"], [], ["분젠"]];
+
+const { guides, unknownNames } = parseGuideRows(makeRows(SHEET));
+const EMPTY = buildReport([]);
+const makePost = (title: string, votes = 0): Post => ({ source: "디시", id: title, title, body: "", url: "", votes, postedAt: "" });
+const makeRoster = (ids: string[]): Roster => Object.fromEntries(ids.map((id) => [id, { ...NEW_GROWTH, level: 60 }]));
+
+test("시트 표본에서 역할, 스킬 목표, 핵심 돌파를 읽는다", () => {
+  assert.equal(guides.alf!.role, "딜러");
+  assert.deepEqual(guides.detective!.skillTargets, [10, 10, 10, 5]);
+  assert.deepEqual(guides.detective!.coreBreakthroughs, []);
+  assert.deepEqual(unknownNames, ["분젠"]);
+});
+
+test("시트에 캐릭터가 빠지거나 형식이 바뀌면 이름을 밝히고 중단한다", () => {
+  const { "렉스": _rex, ...rest } = SHEET;
+  assert.throws(() => parseGuideRows(makeRows(rest)), /렉스/);
+  assert.throws(() => parseGuideRows(makeRows({ ...SHEET, "알프": ["공명 딜러", "만렙", "", ""] })), /알프 스킬 레벨/);
+});
+
+test("서포터는 스킬 1레벨이 목표라서 스킬 단계를 띄우지 않는다", () => {
+  const steps = listNextSteps(NEW_GROWTH, guides.cynthia!);
+  assert.equal(steps.some((s) => s.title.startsWith("스킬")), false);
+  assert.equal(steps.at(-1)!.title, "다음 핵심 돌파 1돌");
+  assert.equal(calculateGrowth({ level: 80, skills: [1, 1, 1, 1], breakthrough: 0, hasMotive: true, hasEpiphany: true, setPieces: 4 }, guides.cynthia!), 100);
+});
+
+const contextOf = (roster: Roster) => ({ roster, guides, report: EMPTY });
+
+test("순위표 파티는 딜러 1명을 포함한 서로 다른 4명이고 DPS 내림차순이다", () => {
+  for (const [dealer, { teams }] of Object.entries(TEAM_RANKINGS)) {
+    for (const { members } of teams) {
+      members.forEach(getCharacter);
+      assert.equal(new Set(members).size, 4);
+      assert.deepEqual(members.filter((id) => guides[id]!.role === "딜러"), [dealer]);
+    }
+    assert.deepEqual(teams.map((t) => t.dps), teams.map((t) => t.dps).sort((a, b) => b - a));
+  }
+});
+
+test("육성도가 같으면 모든 딜러에게 순위표 1위 파티를 추천한다", () => {
+  const parties = recommendParties(contextOf(makeRoster(Object.keys(guides))), false);
+  assert.equal(parties.length, 5);
+  for (const p of parties) assert.deepEqual([p.match!.rank, p.match!.isExact, p.ranking], [1, true, 30], p.members.join());
+});
+
+test("힐러 조건을 켜면 힐러가 있는 최상위 파티를 추천한다", () => {
+  const [rex] = recommendParties(contextOf(makeRoster(["rex", "tinsley", "cynthia", "morgane", "grimm", "gratia"])), true);
+  assert.deepEqual(new Set(rex!.members), new Set(["rex", "tinsley", "grimm", "gratia"]));
+});
+
+test("육성 차이가 크면 순위가 낮아도 키운 캐릭터를 쓴다", () => {
+  const roster = makeRoster(["rex", "tinsley", "lorin", "grimm", "gratia"]);
+  roster.tinsley = NEW_GROWTH;
+  roster.lorin = { level: 80, skills: [10, 7, 7, 5], breakthrough: 0, hasMotive: true, hasEpiphany: true, setPieces: 4 };
+  const [best] = recommendParties(contextOf(roster), false);
+  assert.ok(best!.members.includes("lorin") && !best!.members.includes("tinsley"));
+});
+
+test("딜러가 없거나 인원이 모자라면 추천이 없다", () => {
+  assert.deepEqual(recommendParties(contextOf(makeRoster(["lorin", "grimm", "gratia", "feys"])), false), []);
+  assert.deepEqual(recommendParties(contextOf(makeRoster(["rex", "grimm", "gratia"])), false), []);
+});
+
+test("평가 글 3개부터 티어를 매기고 평가의 세기를 반영한다", () => {
+  const judge = (id: string, rating: Rating, count: number): JudgedPost[] =>
+    Array.from({ length: count }, (_, i) => ({ post: makePost(`${id}${i}`, 10), verdicts: [{ id, rating, quote: "" }] }));
+  assert.equal(buildReport(judge("rex", "매우 강함", 2)).opinions.rex!.tier, null);
+  const { opinions } = buildReport([...judge("rex", "매우 강함", 3), ...judge("alf", "강함", 3), ...judge("susan", "보통", 3), ...judge("feys", "매우 약함", 3)]);
+  assert.deepEqual([opinions.rex!.tier, opinions.alf!.tier, opinions.susan!.tier, opinions.feys!.tier], ["S", "A", "B", "C"]);
+});
+
+test("일반 단어 그림은 캐릭터로 세지 않는다", () => {
+  assert.deepEqual(findMentions(makePost("신데렐라 그림 그려옴")), ["cinderella"]);
+  assert.equal(buildReport([{ post: makePost("렉스 로른 그림 파티"), verdicts: [] }]).pairs["grimm+rex"], 1);
+});
+
+test("채용 횟수의 합은 파티마다 딜러를 뺀 3명씩이다", () => {
+  assert.equal(countTeamUsage().reduce((sum, u) => sum + u.count, 0), TEAM_COUNT * 3);
+});
+
+test("시트 표기가 조금 달라도 아이템 그림을 찾고, 한 줄에 둘이면 둘 다 찾는다", () => {
+  const findNames = (kind: ItemKind, text: string) => findItems(kind, text).map((item) => item.names[0]);
+  assert.deepEqual(findNames("motives", "질서와 형별의 수수께끼 (고효율 동기, 5성)"), ["질서와 형벌"]);
+  assert.deepEqual(findNames("gearSets", "백년의 지식, 도시의 나사 "), ["도시의 나사", "백년의 지식"]);
+  assert.deepEqual(findNames("epiphanies", "ㄴ정화 딜러와 사용 시"), []);
+  assert.equal(findSignatureMotive("형식주의 수수께끼 (전 동기)\n생사공존의 수수께끼 (전용 동기)")?.names[0], "생사 공존");
+});
+
+test("등록한 모든 캐릭터와 아이템의 그림 파일이 있다", () => {
+  const paths = [...CHARACTERS.map((c) => `images/characters/${c.id}.webp`), ...Object.values(ITEMS).flat().map((item) => item.image)];
+  assert.deepEqual(paths.filter((path) => !existsSync(join(import.meta.dirname, "../public", path))), []);
+});
