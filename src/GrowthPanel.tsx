@@ -1,6 +1,6 @@
 import { GEAR_SLOTS, MAX_BREAKTHROUGH, MAX_LEVEL, MAX_SKILL, type Growth } from "../shared/growth.ts";
 import { SKILL_NAMES, type Guide, type SkillLevels } from "../shared/guide.ts";
-import { findItems, type ItemKind } from "../shared/items.ts";
+import { findItems, listPieceImages, type ItemKind } from "../shared/items.ts";
 import { Icon } from "./Icon.tsx";
 import { Pips } from "./Pips.tsx";
 
@@ -69,7 +69,7 @@ export function EquipPanel({ growth, guide, onChange }: GrowthPanelProps) {
       </div>
       <div className="gear">
         <p><small>장비 세트 {growth.setPieces}/{GEAR_SLOTS}</small><b>{gear ? gear.names[0] : "시트 추천"}</b></p>
-        <Pips label="세트 부위" shape="slot" min={0} max={GEAR_SLOTS} value={growth.setPieces} onChange={(setPieces) => onChange({ ...growth, setPieces })}>{gear && <img src={gear.image} alt="" />}</Pips>
+        <Pips label="세트 부위" shape="slot" min={0} max={GEAR_SLOTS} value={growth.setPieces} images={gear && listPieceImages(gear)} onChange={(setPieces) => onChange({ ...growth, setPieces })} />
       </div>
     </>
   );

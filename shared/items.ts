@@ -1,10 +1,11 @@
+import { GEAR_SLOTS } from "./growth.ts";
 import type { GuideBook } from "./guide.ts";
 
 export type ItemKind = "motives" | "epiphanies" | "gearSets";
 /** names의 첫 값이 화면에 쓰는 이름이고, 나머지는 시트에서 다르게 적은 표기다. */
 export type Item = { image: string; names: [string, ...string[]] };
 
-/** 그림 출처: 동기는 아카라이브 캐릭터 도감 1.0, 장비 세트는 이잘키 시트, 깨달음과 "되살아난 시체", "죽은 자의 강령" 동기는 gacha.gg(2026-12-27 확인). */
+/** 그림 출처: 동기는 아카라이브 캐릭터 도감 1.0, 장비 세트는 Silver Palace Wiki, 깨달음과 "되살아난 시체", "죽은 자의 강령" 동기는 gacha.gg(2026-12-27 확인). */
 export const ITEMS: Record<ItemKind, Item[]> = {
   motives: [
     { image: "images/motives/01.webp", names: ["거울 속 너와 나"] },
@@ -82,24 +83,29 @@ export const ITEMS: Record<ItemKind, Item[]> = {
     { image: "images/epiphanies/29.webp", names: ["피맺힌 원한"] },
   ],
   gearSets: [
-    { image: "images/gear-sets/01.webp", names: ["거리의 진흙 연맹"] },
-    { image: "images/gear-sets/02.webp", names: ["꽃들과 운명"] },
-    { image: "images/gear-sets/03.webp", names: ["도시의 나사"] },
-    { image: "images/gear-sets/04.webp", names: ["백년의 지식"] },
-    { image: "images/gear-sets/05.webp", names: ["봉사와 보호"] },
-    { image: "images/gear-sets/06.webp", names: ["불꽃과 재"] },
-    { image: "images/gear-sets/07.webp", names: ["사냥과 사냥감"] },
-    { image: "images/gear-sets/08.webp", names: ["생명 시뮬라크르"] },
-    { image: "images/gear-sets/09.webp", names: ["시종의 규범"] },
-    { image: "images/gear-sets/10.webp", names: ["실버스트럼 이전의 빛", "실버스트림 이전의 빛"] },
-    { image: "images/gear-sets/11.webp", names: ["안녕, 다이아 잭"] },
-    { image: "images/gear-sets/12.webp", names: ["엘리트주의"] },
-    { image: "images/gear-sets/13.webp", names: ["영혼의 속삭임"] },
-    { image: "images/gear-sets/14.webp", names: ["왕권신수설"] },
-    { image: "images/gear-sets/15.webp", names: ["의사의 선서"] },
-    { image: "images/gear-sets/16.webp", names: ["타고난 은수저"] },
+    { image: "images/gear-sets/01-1.webp", names: ["거리의 진흙 연맹"] },
+    { image: "images/gear-sets/02-1.webp", names: ["꽃들과 운명"] },
+    { image: "images/gear-sets/03-1.webp", names: ["도시의 나사"] },
+    { image: "images/gear-sets/04-1.webp", names: ["백년의 지식"] },
+    { image: "images/gear-sets/05-1.webp", names: ["봉사와 보호"] },
+    { image: "images/gear-sets/06-1.webp", names: ["불꽃과 재"] },
+    { image: "images/gear-sets/07-1.webp", names: ["사냥과 사냥감"] },
+    { image: "images/gear-sets/08-1.webp", names: ["생명 시뮬라크르"] },
+    { image: "images/gear-sets/09-1.webp", names: ["시종의 규범"] },
+    { image: "images/gear-sets/10-1.webp", names: ["실버스트럼 이전의 빛", "실버스트림 이전의 빛"] },
+    { image: "images/gear-sets/11-1.webp", names: ["안녕, 다이아 잭"] },
+    { image: "images/gear-sets/12-1.webp", names: ["엘리트주의"] },
+    { image: "images/gear-sets/13-1.webp", names: ["영혼의 속삭임"] },
+    { image: "images/gear-sets/14-1.webp", names: ["왕권신수설"] },
+    { image: "images/gear-sets/15-1.webp", names: ["의사의 선서"] },
+    { image: "images/gear-sets/16-1.webp", names: ["타고난 은수저"] },
   ],
 };
+
+/** 장비 세트의 image는 머리 그림이다. 머리, 목걸이, 보조 무기, 장신구 순서로 네 부위의 그림을 돌려준다. */
+export function listPieceImages(gearSet: Item): string[] {
+  return Array.from({ length: GEAR_SLOTS }, (_, i) => gearSet.image.replace("-1.webp", `-${i + 1}.webp`));
+}
 
 function normalizeName(text: string): string {
   return text.replace(/[\s,]/g, "");
