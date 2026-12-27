@@ -16,7 +16,7 @@ export function RankedTeams({ entries, context, onPick }: RankedTeamsProps) {
             <p className="dps"><meter min={0} max={100} value={team.dps} aria-label="상대 DPS" /> 상대 DPS {team.dps}</p>
             <p className="hint">보유 {team.members.filter((id) => context.roster[id]).length}/{team.members.length}명</p>
           </div>
-          <button onClick={() => onPick(team.members)}>직접 짜기로 가져오기</button>
+          <button className="key" onClick={() => onPick(team.members)}>직접 짜기로 가져오기</button>
         </article>
       ))}
     </div>

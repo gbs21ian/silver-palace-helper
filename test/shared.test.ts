@@ -148,6 +148,6 @@ test("시트 표기가 조금 달라도 아이템 그림을 찾고, 한 줄에 �
 });
 
 test("등록한 모든 캐릭터와 아이템의 그림 파일이 있다", () => {
-  const paths = [...CHARACTERS.flatMap((c) => [`images/characters/${c.id}.webp`, `images/posters/${c.id}.webp`]), ...Object.values(ITEMS).flat().map((item) => item.image)];
+  const paths = [...CHARACTERS.flatMap((c) => [`images/characters/${c.id}.webp`, `images/figures/${c.id}.webp`]), ...Object.values(ITEMS).flat().map((item) => item.image)];
   assert.deepEqual(paths.filter((path) => !existsSync(join(import.meta.dirname, "../public", path))), []);
 });

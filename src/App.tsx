@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CHARACTERS } from "../shared/characters.ts";
 import type { GuideSnapshot } from "../shared/guide.ts";
 import { usePolledJson } from "./api.ts";
+import { Icon } from "./Icon.tsx";
 import { ItemsView } from "./ItemsView.tsx";
 import { PartyView } from "./PartyView.tsx";
 import { RosterView } from "./RosterView.tsx";
@@ -26,8 +27,8 @@ export function App() {
   return (
     <>
       <header>
-        <h1>실팰 수첩</h1>
-        <nav>{TABS.map(([target, name]) => <a key={name} href={makeHash(target)} aria-current={route?.tab === target.tab ? "page" : undefined}>{name}</a>)}</nav>
+        <h1><Icon name="character" />실팰 수첩</h1>
+        <nav>{TABS.map(([target, name]) => <a key={name} href={makeHash(target)} aria-current={route?.tab === target.tab ? "page" : undefined}><span className="orb"><Icon name={target.tab} /></span>{name}</a>)}</nav>
       </header>
       <main>
         {!guides.data ? <p className="empty">{guides.error ?? "육성 자료를 읽는 중입니다."}</p>

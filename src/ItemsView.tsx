@@ -14,7 +14,7 @@ export function ItemsView({ guides, roster }: { guides: GuideBook; roster: Roste
     <>
       <h2>아이템으로 찾기</h2>
       <p className="hint">가진 동기, 깨달음, 장비를 누구에게 주면 되는지 찾습니다. 이잘키 시트에서 추천한 캐릭터만 나옵니다.</p>
-      <div className="filters" role="group" aria-label="아이템 종류">{KINDS.map(([key, label]) => <button key={key} aria-pressed={kind === key} onClick={() => setKind(key)}>{label}</button>)}</div>
+      <div className="tabs" role="group" aria-label="아이템 종류">{KINDS.map(([key, label]) => <button key={key} aria-pressed={kind === key} onClick={() => setKind(key)}>{label}</button>)}</div>
       <ul className="catalog" data-kind={kind}>
         {usage.filter((u) => u.users.length > 0).map(({ item, users }) => (
           <li key={item.image}>

@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { CHARACTERS, ELEMENTS, getCharacter } from "../shared/characters.ts";
 import { ROLES } from "../shared/guide.ts";
-import { findNextInvestment, recommendParties, scoreParty, type PartyContext, type PartyScore, type TeamMatch } from "../shared/party.ts";
+import { calculateMemberGrowth, findNextInvestment, recommendParties, scoreParty, type PartyContext, type PartyScore, type TeamMatch } from "../shared/party.ts";
 import { DEALERS, TEAM_RANKINGS, listRankedTeams } from "../shared/teams.ts";
+import { Figure } from "./Figure.tsx";
+import { Icon } from "./Icon.tsx";
 import { Lineup } from "./Lineup.tsx";
 import { Portrait } from "./Portrait.tsx";
 import { RankedTeams } from "./RankedTeams.tsx";
@@ -34,7 +36,7 @@ function PartySummary({ members, guides }: { members: string[]; guides: PartyCon
   return (
     <dl className="summary">
       <div><dt>역할</dt><dd>{ROLES.map((role) => <span key={role} data-empty={!members.some((id) => guides[id]!.role === role)}>{role} {members.filter((id) => guides[id]!.role === role).length}</span>)}</dd></div>
-      <div><dt>속성</dt><dd>{elements.map(({ element, count }) => <span key={element} className="element" data-element={element}>{element} {count}</span>)}</dd></div>
+      <div><dt>속성</dt><dd>{elements.map(({ element, count }) => <span key={element} className="element" data-element={element}><Icon name={element} />{element} {count}</span>)}</dd></div>
     </dl>
   );
 }
@@ -43,7 +45,7 @@ function ShareButton({ members }: { members: string[] }) {
   const [message, setMessage] = useState("");
   const copyLink = () => navigator.clipboard.writeText(new URL(makeHash({ tab: "party", shared: members }), location.href).href)
     .then(() => setMessage("링크를 복사했습니다."), (error: Error) => setMessage(`링크를 복사하지 못했습니다: ${error.message}`));
-  return <p className="share"><button onClick={copyLink}>파티 링크 복사</button> <span role="status">{message}</span></p>;
+  return <p className="share"><button className="key" onClick={copyLink}>파티 링크 복사</button> <span role="status">{message}</span></p>;
 }
 
 function InvestmentHint({ members, context }: { members: string[]; context: PartyContext }) {
@@ -66,8 +68,8 @@ function ManualParty({ context, party, onChange }: ManualPartyProps) {
       <p className="hint">아래에서 캐릭터를 눌러 넣고, 자리의 캐릭터를 눌러 뺍니다. 미보유 캐릭터는 육성도 0%로 계산합니다.</p>
       <div className="builder">
         <div className="slots">
-          {party.map((id, index) => id === null ? <span key={index} className="slot">빈 자리</span>
-            : <button key={index} className="slot" data-owned={roster[id] !== undefined} aria-label={`${getCharacter(id).name} 빼기`} onClick={() => removeMember(index)}><Portrait id={id} /><b>{getCharacter(id).name}</b><small>{guides[id]!.role}</small></button>)}
+          {party.map((id, index) => id === null ? <span key={index} className="slot"><i aria-hidden="true" />빈 자리</span>
+            : <button key={index} className="slot" data-element={getCharacter(id).element} data-owned={roster[id] !== undefined} aria-label={`${getCharacter(id).name} 빼기`} onClick={() => removeMember(index)}><Figure id={id} /><span className="tag"><Icon name={getCharacter(id).element} /><b>{getCharacter(id).name}</b><small>{guides[id]!.role} {roster[id] ? `${calculateMemberGrowth(id, context)}%` : "미보유"}</small></span></button>)}
         </div>
         <div>
           <PartySummary members={members} guides={guides} />
@@ -87,7 +89,7 @@ function SharedParty({ members, context, onPick }: { members: string[]; context:
     <section>
       <h2>공유받은 파티</h2>
       <p className="hint">점수는 내 육성 상황으로 계산합니다.</p>
-      <article><Lineup members={members} context={context} /><div><ScoreDetails score={scoreParty(members, context)} /></div><button onClick={() => onPick(members)}>직접 짜기로 가져오기</button></article>
+      <article><Lineup members={members} context={context} /><div><ScoreDetails score={scoreParty(members, context)} /></div><button className="key" onClick={() => onPick(members)}>직접 짜기로 가져오기</button></article>
     </section>
   );
 }
@@ -123,7 +125,7 @@ export function PartyView({ context, shared, party, onChange, onPickParty }: Par
           <article key={score.members.join()}>
             <Lineup members={score.members} context={context} />
             <div><ScoreDetails score={score} /><InvestmentHint members={score.members} context={context} /></div>
-            <button onClick={() => onPickParty(score.members)}>직접 짜기로 가져오기</button>
+            <button className="key" onClick={() => onPickParty(score.members)}>직접 짜기로 가져오기</button>
           </article>
         ))}</div>
       </section>
