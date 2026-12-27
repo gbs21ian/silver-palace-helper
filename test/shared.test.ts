@@ -13,9 +13,7 @@ import { TIER_LISTS, buildTierConsensus } from "../shared/tierLists.ts";
 import { parseCoupons } from "../server/coupons.ts";
 import { parseEndsAt } from "../server/notices.ts";
 import { SCHEDULE, describeTiming, findPhase, listCurrent, parseEnd } from "../shared/schedule.ts";
-import { MAX_REPUTATION, NEW_REPUTATION, STOPS, calculateDailyExp, countDaysTo, countExpTo, describeArrival, findBlockingTrial, findReachedStory } from "../shared/reputation.ts";
 import { SAFES, SEWERS, placeOnMap } from "../shared/safes.ts";
-import { parseReputation } from "../src/savedReputation.ts";
 import { parseSaved } from "../src/storage.ts";
 import { makeHash, parseHash, type Route } from "../src/route.ts";
 
@@ -214,31 +212,4 @@ test("금고는 번호가 네 자리이고, 지도 안에 있으며, 하수도 �
     assert.ok(spot.x > x && spot.x < x + width && spot.y > y && spot.y < y + height, id);
   }
   assert.deepEqual(["images/map/city.webp", ...Object.values(SEWERS).map((s) => s.image)].filter((path) => !existsSync(join(import.meta.dirname, "../public", path))), []);
-});
-
-test("명성 표의 구간 합이 출처와 같고, 모은 명성을 뺀다", () => {
-  assert.equal(MAX_REPUTATION, 80);
-  const totals = [[20, 10_225], [30, 27_825], [40, 59_325], [50, 116_450], [60, 216_200], [70, 445_200], [80, 894_200]] as const;
-  for (const [level, total] of totals) assert.equal(countExpTo(level, NEW_REPUTATION), total);
-  assert.equal(countExpTo(28, { ...NEW_REPUTATION, level: 26, exp: 900 }), 1900 + 1975 - 900);
-});
-
-test("시험 레벨에서는 통과할 때까지 멈추고, 지나온 스토리 조건을 찾는다", () => {
-  assert.equal(findBlockingTrial({ ...NEW_REPUTATION, level: 20 })?.name, "자아 극복·1");
-  assert.equal(findBlockingTrial({ ...NEW_REPUTATION, level: 20, hasPassed: true }), null);
-  assert.equal(findBlockingTrial({ ...NEW_REPUTATION, level: 26 }), null);
-  assert.deepEqual([15, 16, 29, 30, 80].map((level) => findReachedStory(level)?.level), [undefined, 16, 26, 30, 34]);
-  assert.deepEqual(STOPS.filter((s) => s.trial).map((s) => s.trial!.bossLevel - s.level), Array(6).fill(10));
-});
-
-test("걸리는 날은 매일 버는 명성으로 올림하고, 버는 것이 없으면 계산하지 않는다", () => {
-  assert.equal(calculateDailyExp({ ...NEW_REPUTATION, refills: 6 }), 4500);
-  assert.equal(countDaysTo(20, NEW_REPUTATION), 4);
-  assert.equal(countDaysTo(20, { ...NEW_REPUTATION, doesRoaming: false, doesVitality: false }), null);
-  assert.equal(describeArrival(4, Date.parse("2026-12-28T16:00:00Z")), "4일 뒤, 2027년 1월 2일쯤");
-});
-
-test("저장된 명성 기록은 그대로 읽고, 범위를 벗어나면 거부한다", () => {
-  assert.deepEqual(parseReputation({ ...NEW_REPUTATION, level: 26, exp: 1899 }), { ...NEW_REPUTATION, level: 26, exp: 1899 });
-  for (const wrong of [{ level: 81 }, { level: 26, exp: 1900 }, { refills: 7 }, { hasPassed: "yes" }]) assert.throws(() => parseReputation({ ...NEW_REPUTATION, ...wrong }), /명성 기록/);
 });

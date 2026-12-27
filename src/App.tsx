@@ -11,7 +11,6 @@ import { PartyView } from "./PartyView.tsx";
 import { EditView, WriteView } from "./PostForm.tsx";
 import { PostListView } from "./PostListView.tsx";
 import { PostView } from "./PostView.tsx";
-import { ReputationView } from "./ReputationView.tsx";
 import { RosterView } from "./RosterView.tsx";
 import { SafesView } from "./SafesView.tsx";
 import { makeHash, useRoute, type MenuRoute, type Route } from "./route.ts";
@@ -21,7 +20,7 @@ import { useSaved } from "./useSaved.ts";
 
 /** 뒤의 이름들은 같은 메뉴에 속한 화면이다. */
 const TABS: [MenuRoute, string, Route["tab"][]][] = [
-  [{ tab: "lobby" }, "로비", []], [{ tab: "character", id: CHARACTERS[0]!.id }, "내 캐릭터", []], [{ tab: "party", shared: null }, "파티", []], [{ tab: "posts" }, "공략", ["post", "write", "edit"]], [{ tab: "tier" }, "티어표", []], [{ tab: "items" }, "아이템", []], [{ tab: "news" }, "일정", []], [{ tab: "safes" }, "금고", []], [{ tab: "reputation" }, "명성", []],
+  [{ tab: "lobby" }, "로비", []], [{ tab: "character", id: CHARACTERS[0]!.id }, "내 캐릭터", []], [{ tab: "party", shared: null }, "파티", []], [{ tab: "posts" }, "공략", ["post", "write", "edit"]], [{ tab: "tier" }, "티어표", []], [{ tab: "items" }, "아이템", []], [{ tab: "news" }, "일정", []], [{ tab: "safes" }, "금고", []],
 ];
 
 function Header({ tab, account }: { tab: Route["tab"] | undefined; account: Account }) {
@@ -50,7 +49,6 @@ function Screen({ route, account, guides, saved, onSave }: ScreenProps) {
     case "items": return <ItemsView guides={guides} roster={saved.roster} />;
     case "news": return <NewsView />;
     case "safes": return <SafesView />;
-    case "reputation": return <ReputationView roster={saved.roster} />;
     case "account": return <AccountView account={account} saved={saved} />;
     case "posts": return <PostListView />;
     case "post": return <PostView id={route.id} account={account} context={context} onPick={pickParty} />;
