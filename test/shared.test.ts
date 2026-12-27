@@ -10,6 +10,9 @@ import { parsePartyNote } from "../shared/partyNote.ts";
 import { findNextInvestment, recommendParties, scoreParty } from "../shared/party.ts";
 import { DEALERS, TEAM_COUNT, TEAM_RANKINGS, buildSynergyTable } from "../shared/teams.ts";
 import { TIER_LISTS, buildTierConsensus } from "../shared/tierLists.ts";
+import { parseCoupons } from "../server/coupons.ts";
+import { parseEndsAt } from "../server/notices.ts";
+import { SCHEDULE, describeTiming, findPhase, listCurrent, parseEnd } from "../shared/schedule.ts";
 import { parseSaved } from "../src/storage.ts";
 import { makeHash, parseHash, type Route } from "../src/route.ts";
 
@@ -166,4 +169,31 @@ test("개수로 적은 예전 장비 기록은 앞쪽 부위부터 켠 기록으
   const saved = { roster: { rex: { ...rest, gearPieces: [true, false, false, true] } }, party };
   assert.deepEqual(parseSaved(saved), saved);
   assert.throws(() => parseSaved({ roster: { rex: { ...rest, gearPieces: [true] } }, party }), /rex/);
+});
+
+const card = (code: string) => `<li class="card"><b>${code}</b><span>20,000<!-- --> </span><span class="x">Ounces</span><span>2<!-- --> </span><span>Science of All Things Vol. III</span><span>Added 26 Dec</span><button aria-label="Copy ${code}"></button></li>`;
+
+test("쿠폰 페이지에서 코드와 보상을 읽고, 제목의 개수와 다르면 중단한다", () => {
+  assert.deepEqual(parseCoupons(`<title>codes (December 2026): 1 working</title><ul>${card("SHIBUYA")}</ul>`), [{ code: "SHIBUYA", rewards: ["온스 ×20,000", "<만물 연구> 확장편 ×2"], addedAt: "12월 26일" }]);
+  assert.throws(() => parseCoupons(`<title>codes: 2 working</title>${card("SHIBUYA")}`), /2개인데 1개/);
+});
+
+test("공지의 서버 시간과 한국 시간을 구분해 종료 시각을 읽는다", () => {
+  assert.equal(parseEndsAt("<p>◆ 서버 오픈 후 ~ 2027/1/4 11:59:59 (서버 시간)</p>"), "2027-01-04T11:59:59+08:00");
+  assert.equal(parseEndsAt("업데이트 이후 ~ <b>2027/1/25</b> 06:59:59 (KST)"), "2027-01-25T06:59:59+09:00");
+  assert.equal(parseEndsAt("버전 일정표를 확인해 주세요."), null);
+});
+
+test("일정은 먼저 끝나는 순서로 놓이고, 끝난 것은 빠진다", () => {
+  const [pickups] = SCHEDULE;
+  const names = (time: string) => listCurrent(pickups!.items, Date.parse(time)).map((item) => item.name);
+  assert.equal(names("2027-01-04T12:59:00+09:00")[0], "개미의 복수");
+  assert.equal(names("2027-01-04T13:00:00+09:00")[0], "핏빛 성상에 피어난 장미");
+  assert.equal(describeTiming(pickups!.items[0]!, Date.parse("2026-12-28T12:00:00+09:00")), "7일 남음");
+  assert.equal(describeTiming(pickups!.items[2]!, Date.parse("2026-12-28T23:00:00+09:00")), "7일 뒤 시작");
+  for (const item of SCHEDULE.flatMap((group) => group.items)) {
+    if (item.characterId) getCharacter(item.characterId);
+    if (item.end !== null && item.end !== "permanent") assert.ok(parseEnd(item.end) > Date.parse(item.start), item.name);
+    assert.equal(findPhase(item, Date.parse("2026-12-01")), "upcoming");
+  }
 });

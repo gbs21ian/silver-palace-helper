@@ -6,6 +6,7 @@ import { usePolledJson } from "./api.ts";
 import { Icon } from "./Icon.tsx";
 import { ItemsView } from "./ItemsView.tsx";
 import { LobbyView } from "./LobbyView.tsx";
+import { NewsView } from "./NewsView.tsx";
 import { PartyView } from "./PartyView.tsx";
 import { EditView, WriteView } from "./PostForm.tsx";
 import { PostListView } from "./PostListView.tsx";
@@ -18,7 +19,7 @@ import { useSaved } from "./useSaved.ts";
 
 /** 뒤의 이름들은 같은 메뉴에 속한 화면이다. */
 const TABS: [MenuRoute, string, Route["tab"][]][] = [
-  [{ tab: "lobby" }, "로비", []], [{ tab: "character", id: CHARACTERS[0]!.id }, "내 캐릭터", []], [{ tab: "party", shared: null }, "파티", []], [{ tab: "posts" }, "공략", ["post", "write", "edit"]], [{ tab: "tier" }, "티어표", []], [{ tab: "items" }, "아이템", []],
+  [{ tab: "lobby" }, "로비", []], [{ tab: "character", id: CHARACTERS[0]!.id }, "내 캐릭터", []], [{ tab: "party", shared: null }, "파티", []], [{ tab: "posts" }, "공략", ["post", "write", "edit"]], [{ tab: "tier" }, "티어표", []], [{ tab: "items" }, "아이템", []], [{ tab: "news" }, "일정", []],
 ];
 
 function Header({ tab, account }: { tab: Route["tab"] | undefined; account: Account }) {
@@ -45,6 +46,7 @@ function Screen({ route, account, guides, saved, onSave }: ScreenProps) {
     case "party": return <PartyView context={context} shared={route.shared} party={saved.party} onChange={(party) => onSave({ ...saved, party })} onPickParty={pickParty} />;
     case "tier": return <TierView guides={guides} roster={saved.roster} />;
     case "items": return <ItemsView guides={guides} roster={saved.roster} />;
+    case "news": return <NewsView />;
     case "account": return <AccountView account={account} saved={saved} />;
     case "posts": return <PostListView />;
     case "post": return <PostView id={route.id} account={account} context={context} onPick={pickParty} />;

@@ -31,6 +31,7 @@ const SHAPES: Record<IconName, ReactNode> = {
   write: <><path d="M21.5 1C13 2 7.5 7 5 15l2.2 2.200C15 14.8 20.5 9.5 21.5 1zM4.2 16.500L6 18.3 2.5 20z" /><path d="M9 20h13v2H6z" /></>,
   account: <><path d="M12 1l4.5 5.500L12 12 7.5 6.500z" /><path d="M2.5 23c.5-6 4-9.5 9.5-9.500s9 3.5 9.5 9.500z" /></>,
   like: <path d="M12 1l2.6 7.700L22.5 9l-6.3 4.9 2.2 7.800L12 17.200l-6.4 4.5 2.2-7.800L1.5 9l7.9-.3z" />,
+  news: <><path fillRule="evenodd" d="M2 4h20v18H2zM4 9.500v10.500h16V9.500z" /><path d="M6 1h2.500v5H6zM15.5 1H18v5h-2.500zM12 10.500l1.200 3 3 1.200-3 1.200-1.200 3-1.200-3-3-1.200 3-1.200z" /></>,
   items: <><path fillRule="evenodd" d="M6 1.500h12v21H6zM8 3.500v17h8v-17z" /><path d="M12 7l1.5 3.500L17 12l-3.5 1.500L12 17l-1.5-3.500L7 12l3.5-1.500z" /><path d="M2.5 5H4v14H2.500zM20 5h1.500v14H20z" /></>,
 };
 

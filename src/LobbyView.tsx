@@ -60,6 +60,7 @@ export function LobbyView({ account, context, party }: LobbyViewProps) {
           <MenuRow route={{ tab: "character", id: host }} title="내 캐릭터">육성 상황을 적고 다음에 할 일을 봅니다</MenuRow>
           <MenuRow route={{ tab: "tier" }} title="티어표">공개된 티어표 5개를 하나로 합쳤습니다</MenuRow>
           <MenuRow route={{ tab: "items" }} title="아이템">가진 아이템을 누구에게 줄지 찾습니다</MenuRow>
+          <MenuRow route={{ tab: "news" }} title="쿠폰과 일정">쓸 수 있는 쿠폰과 픽업, 이벤트 기간을 봅니다</MenuRow>
         </ul></nav>
       </section>
       <section>

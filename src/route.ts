@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getCharacter } from "../shared/characters.ts";
 import { assertParty } from "../shared/post.ts";
 
-export type Route = { tab: "lobby" } | { tab: "character"; id: string } | { tab: "party"; shared: string[] | null } | { tab: "tier" } | { tab: "items" } | { tab: "account" }
+export type Route = { tab: "lobby" } | { tab: "character"; id: string } | { tab: "party"; shared: string[] | null } | { tab: "tier" } | { tab: "items" } | { tab: "news" } | { tab: "account" }
   | { tab: "posts" } | { tab: "post"; id: string } | { tab: "write" } | { tab: "edit"; id: string };
 
 /** 메뉴에 문양과 함께 나오는 화면 */
@@ -21,7 +21,7 @@ export function parseHash(hash: string): Route {
   if (tab === "character" && value) return { tab, id: getCharacter(value).id };
   if (tab === "party") return { tab, shared: value ? assertParty(value.split(".")) : null };
   if ((tab === "post" || tab === "edit") && value) return { tab, id: value };
-  if (tab === "tier" || tab === "items" || tab === "account" || tab === "posts" || tab === "write") return { tab };
+  if (tab === "tier" || tab === "items" || tab === "news" || tab === "account" || tab === "posts" || tab === "write") return { tab };
   throw new Error(`없는 화면입니다: ${hash}`);
 }
 

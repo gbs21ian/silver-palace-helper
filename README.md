@@ -56,6 +56,9 @@ npm run test:rules
 
 | 내용 | 출처 | 갱신 |
 |---|---|---|
+| 쿠폰 | gacha.gg | 수집할 때마다 |
+| 이벤트 공지 | 공식 홈페이지 | 수집할 때마다 |
+| 픽업과 이벤트 일정 | 공식 홈페이지 "버전 일정표" (이미지) | 수동: `shared/schedule.ts` |
 | 스킬·동기·깨달음·장비 | 아카라이브 채널 이잘키 시트 | 수집할 때마다 |
 | 파티 순위와 상대 DPS | 아카라이브 캐릭터 도감 1.0 (이미지) | 수동: `shared/teams.ts` |
 | 티어표(5개를 하나로 합산) | 게임와이, kimkkong, Pocket Gamer, Beebom, gacha.gg | 수동: `shared/tierLists.ts` |
