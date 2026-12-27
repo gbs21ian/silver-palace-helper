@@ -9,17 +9,21 @@
     "collect": "node server/collect.ts",
     "start": "vite build && vite preview",
     "check": "tsc --noEmit",
-    "test": "node --test test/*.test.ts"
+    "test": "node --test test/*.test.ts",
+    "emulators": "npx firebase-tools@16 emulators:start --project demo-silver-palace",
+    "test:rules": "npx firebase-tools@16 emulators:exec --only firestore --project demo-rules \"node --test test/rules/rules.test.ts\""
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^6.0.1",
     "@fontsource/eb-garamond": "^6.0.1",
     "@fontsource/noto-serif-kr": "^6.0.0",
     "csv-parse": "^7.0.3",
+    "firebase": "^13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

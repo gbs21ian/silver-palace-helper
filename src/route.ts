@@ -1,28 +1,27 @@
 import { useEffect, useState } from "react";
-import { CHARACTERS, getCharacter } from "../shared/characters.ts";
-import { PARTY_SIZE } from "../shared/party.ts";
+import { getCharacter } from "../shared/characters.ts";
+import { assertParty } from "../shared/post.ts";
 
-export type Route = { tab: "character"; id: string } | { tab: "party"; shared: string[] | null } | { tab: "tier" } | { tab: "items" };
+export type Route = { tab: "lobby" } | { tab: "character"; id: string } | { tab: "party"; shared: string[] | null } | { tab: "tier" } | { tab: "items" } | { tab: "account" }
+  | { tab: "posts" } | { tab: "post"; id: string } | { tab: "write" } | { tab: "edit"; id: string };
+
+/** 메뉴에 문양과 함께 나오는 화면 */
+export type MenuRoute = Exclude<Route, { tab: "lobby" | "post" | "edit" }>;
 
 export function makeHash(route: Route): string {
-  if (route.tab === "character") return `#/character/${route.id}`;
+  if (route.tab === "lobby") return "#/";
+  if ("id" in route) return `#/${route.tab}/${route.id}`;
   if (route.tab === "party" && route.shared) return `#/party/${route.shared.join(".")}`;
   return `#/${route.tab}`;
 }
 
-function parseSharedParty(text: string): string[] {
-  const members = text.split(".");
-  members.forEach(getCharacter);
-  if (members.length !== PARTY_SIZE || new Set(members).size !== PARTY_SIZE) throw new Error("파티 링크에는 서로 다른 캐릭터 4명이 있어야 합니다.");
-  return members;
-}
-
 export function parseHash(hash: string): Route {
   const [, tab, value] = hash.split("/");
-  if (!tab) return { tab: "character", id: CHARACTERS[0]!.id };
+  if (!tab) return { tab: "lobby" };
   if (tab === "character" && value) return { tab, id: getCharacter(value).id };
-  if (tab === "party") return { tab, shared: value ? parseSharedParty(value) : null };
-  if (tab === "tier" || tab === "items") return { tab };
+  if (tab === "party") return { tab, shared: value ? assertParty(value.split(".")) : null };
+  if ((tab === "post" || tab === "edit") && value) return { tab, id: value };
+  if (tab === "tier" || tab === "items" || tab === "account" || tab === "posts" || tab === "write") return { tab };
   throw new Error(`없는 화면입니다: ${hash}`);
 }
 

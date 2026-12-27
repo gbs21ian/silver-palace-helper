@@ -26,6 +26,25 @@ npm start
 
 `main`에 올리거나 매시간 17분이 되면 `.github/workflows/deploy.yml`이 수집, 빌드, GitHub Pages 배포를 합니다. 저장소의 Settings, Pages에서 Source를 GitHub Actions로 두어야 합니다. 저장소에 60일 동안 변경이 없으면 GitHub가 매시간 실행을 끄므로, Actions 탭에서 다시 켭니다.
 
+## 회원과 공략 (Firebase)
+
+- `src/firebaseConfig.ts`: 프로젝트의 공개 식별자입니다. 서비스 계정 키는 이 저장소에 넣지 않습니다.
+- `firestore.rules`: 누가 무엇을 읽고 쓸 수 있는지 정합니다. 고치면 Firebase에도 올려야 적용됩니다. 새 캐릭터를 추가할 때 이 파일의 목록에도 넣습니다.
+- `firestore.indexes.json`: 캐릭터별로 공략을 찾을 때 쓰는 색인입니다.
+- 운영자는 Firebase 콘솔의 Firestore에서 `admins` 컬렉션에 본인 UID를 문서 ID로 만들어 지정합니다. 신고는 운영자의 계정 화면에 나옵니다.
+
+규칙과 색인을 올리는 명령입니다.
+
+```bash
+npx firebase-tools@16 deploy --only firestore --project 프로젝트ID
+```
+
+규칙 검사는 Java 25 이상이 필요합니다.
+
+```bash
+npm run test:rules
+```
+
 ## 그림
 
 `public/images`의 그림은 자동으로 갱신되지 않습니다. 새 캐릭터는 `characters/<id>.webp`(초상)와 `figures/<id>.webp`(배경 없는 전신 그림)로 넣고, 새 동기, 깨달음, 장비 세트는 파일을 넣은 뒤 `shared/items.ts`에 이름을 등록합니다. 등록하지 않은 이름은 글자로만 나옵니다.
@@ -41,5 +60,5 @@ npm start
 | 파티 순위와 상대 DPS | 아카라이브 캐릭터 도감 1.0 (이미지) | 수동: `shared/teams.ts` |
 | 티어표(5개를 하나로 합산) | 게임와이, kimkkong, Pocket Gamer, Beebom, gacha.gg | 수동: `shared/tierLists.ts` |
 
-- 육성 정보는 브라우저의 localStorage에만 저장됩니다.
+- 로그인하지 않으면 육성 정보는 브라우저의 localStorage에만, 로그인하면 Firestore의 계정 기록에만 저장됩니다. 가입할 때 한 번 브라우저 기록을 계정으로 복사합니다.
 - 신규 캐릭터는 `shared/characters.ts`에 추가합니다.

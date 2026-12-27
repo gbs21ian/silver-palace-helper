@@ -3,6 +3,7 @@ import { CHARACTERS, ELEMENTS, getCharacter } from "../shared/characters.ts";
 import { ROLES } from "../shared/guide.ts";
 import { calculateMemberGrowth, findNextInvestment, recommendParties, scoreParty, type PartyContext, type PartyScore, type TeamMatch } from "../shared/party.ts";
 import { DEALERS, TEAM_RANKINGS, listRankedTeams } from "../shared/teams.ts";
+import { CopyLink } from "./CopyLink.tsx";
 import { Figure } from "./Figure.tsx";
 import { Icon } from "./Icon.tsx";
 import { Lineup } from "./Lineup.tsx";
@@ -20,7 +21,7 @@ function MatchLine({ match }: { match: TeamMatch }) {
   );
 }
 
-function ScoreDetails({ score }: { score: PartyScore }) {
+export function ScoreDetails({ score }: { score: PartyScore }) {
   return (
     <>
       <p className="scoreline"><b>{score.total}점</b> 육성 {score.growth}/60, 파티 순위표 {score.ranking}/40
@@ -41,11 +42,8 @@ function PartySummary({ members, guides }: { members: string[]; guides: PartyCon
   );
 }
 
-function ShareButton({ members }: { members: string[] }) {
-  const [message, setMessage] = useState("");
-  const copyLink = () => navigator.clipboard.writeText(new URL(makeHash({ tab: "party", shared: members }), location.href).href)
-    .then(() => setMessage("링크를 복사했습니다."), (error: Error) => setMessage(`링크를 복사하지 못했습니다: ${error.message}`));
-  return <p className="share"><button className="key" onClick={copyLink}>파티 링크 복사</button> <span role="status">{message}</span></p>;
+function ShareActions({ members }: { members: string[] }) {
+  return <p className="actions"><a className="key primary" href={makeHash({ tab: "write" })}>공략으로 올리기</a><CopyLink label="파티 링크 복사" route={{ tab: "party", shared: members }} /></p>;
 }
 
 function InvestmentHint({ members, context }: { members: string[]; context: PartyContext }) {
@@ -73,8 +71,8 @@ function ManualParty({ context, party, onChange }: ManualPartyProps) {
         </div>
         <div>
           <PartySummary members={members} guides={guides} />
-          {isFull ? <><ScoreDetails score={scoreParty(members, context)} /><InvestmentHint members={members} context={context} /><ShareButton members={members} /></>
-            : <p className="hint">네 자리를 모두 채우면 점수와 공유 링크가 나옵니다.</p>}
+          {isFull ? <><ScoreDetails score={scoreParty(members, context)} /><InvestmentHint members={members} context={context} /><ShareActions members={members} /></>
+            : <p className="hint">네 자리를 모두 채우면 점수가 나오고 공유할 수 있습니다.</p>}
         </div>
       </div>
       <div className="bench">

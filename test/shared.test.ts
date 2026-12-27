@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ITEMS, findItems, findSignatureMotive, type ItemKind } from "../shared/items.ts";
 import assert from "node:assert/strict";
@@ -150,4 +150,10 @@ test("시트 표기가 조금 달라도 아이템 그림을 찾고, 한 줄에 �
 test("등록한 모든 캐릭터와 아이템의 그림 파일이 있다", () => {
   const paths = [...CHARACTERS.flatMap((c) => [`images/characters/${c.id}.webp`, `images/figures/${c.id}.webp`]), ...Object.values(ITEMS).flat().map((item) => item.image)];
   assert.deepEqual(paths.filter((path) => !existsSync(join(import.meta.dirname, "../public", path))), []);
+});
+
+test("서버 규칙의 캐릭터 목록이 등록된 캐릭터와 같다", () => {
+  const rules = readFileSync("firestore.rules", "utf8");
+  const ids = rules.slice(rules.indexOf("members.hasOnly(["), rules.indexOf("]);")).match(/[a-z]+(?=')/g);
+  assert.deepEqual(ids, CHARACTERS.map((c) => c.id));
 });

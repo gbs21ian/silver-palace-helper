@@ -1,42 +1,73 @@
-import { useEffect, useState } from "react";
 import { CHARACTERS } from "../shared/characters.ts";
-import type { GuideSnapshot } from "../shared/guide.ts";
+import type { GuideBook, GuideSnapshot } from "../shared/guide.ts";
+import { leaveAccount, useAccount, type Account } from "./account.ts";
+import { AccountView } from "./AccountView.tsx";
 import { usePolledJson } from "./api.ts";
 import { Icon } from "./Icon.tsx";
 import { ItemsView } from "./ItemsView.tsx";
+import { LobbyView } from "./LobbyView.tsx";
 import { PartyView } from "./PartyView.tsx";
+import { EditView, WriteView } from "./PostForm.tsx";
+import { PostListView } from "./PostListView.tsx";
+import { PostView } from "./PostView.tsx";
 import { RosterView } from "./RosterView.tsx";
-import { makeHash, useRoute, type Route } from "./route.ts";
-import { readSaved, writeSaved } from "./storage.ts";
+import { makeHash, useRoute, type MenuRoute, type Route } from "./route.ts";
+import type { Saved } from "./storage.ts";
 import { TierView } from "./TierView.tsx";
+import { useSaved } from "./useSaved.ts";
 
-const TABS: [Route, string][] = [
-  [{ tab: "character", id: CHARACTERS[0]!.id }, "내 캐릭터"], [{ tab: "party", shared: null }, "파티"], [{ tab: "tier" }, "티어표"], [{ tab: "items" }, "아이템"],
+/** 뒤의 이름들은 같은 메뉴에 속한 화면이다. */
+const TABS: [MenuRoute, string, Route["tab"][]][] = [
+  [{ tab: "character", id: CHARACTERS[0]!.id }, "내 캐릭터", []], [{ tab: "party", shared: null }, "파티", []], [{ tab: "posts" }, "공략", ["post", "write", "edit"]], [{ tab: "tier" }, "티어표", []], [{ tab: "items" }, "아이템", []],
 ];
+
+function Header({ tab, account }: { tab: Route["tab"] | undefined; account: Account }) {
+  return (
+    <header>
+      <h1><a href={makeHash({ tab: "lobby" })}><Icon name="character" />실팰 수첩</a></h1>
+      {tab !== "lobby" && <nav aria-label="메뉴">{TABS.map(([target, name, others]) => <a key={name} href={makeHash(target)} aria-current={tab && [target.tab, ...others].includes(tab) ? "page" : undefined}><span className="orb"><Icon name={target.tab} /></span>{name}</a>)}</nav>}
+      <a className="me" href={makeHash({ tab: "account" })} aria-current={tab === "account" ? "page" : undefined}><Icon name="account" />{account.status === "member" ? account.nickname : "로그인"}</a>
+    </header>
+  );
+}
+
+type ScreenProps = { route: Route; account: Account; guides: GuideBook; saved: Saved; onSave: (saved: Saved) => void };
+
+function Screen({ route, account, guides, saved, onSave }: ScreenProps) {
+  const context = { roster: saved.roster, guides };
+  const pickParty = (party: string[]) => {
+    onSave({ ...saved, party });
+    location.hash = makeHash({ tab: "party", shared: null });
+  };
+  switch (route.tab) {
+    case "lobby": return <LobbyView account={account} context={context} party={saved.party} />;
+    case "character": return <RosterView selected={route.id} guides={guides} roster={saved.roster} onChange={(roster) => onSave({ ...saved, roster })} onPickParty={pickParty} />;
+    case "party": return <PartyView context={context} shared={route.shared} party={saved.party} onChange={(party) => onSave({ ...saved, party })} onPickParty={pickParty} />;
+    case "tier": return <TierView guides={guides} roster={saved.roster} />;
+    case "items": return <ItemsView guides={guides} roster={saved.roster} />;
+    case "account": return <AccountView account={account} saved={saved} />;
+    case "posts": return <PostListView />;
+    case "post": return <PostView id={route.id} account={account} context={context} onPick={pickParty} />;
+    case "write": return <WriteView account={account} context={context} party={saved.party} />;
+    case "edit": return <EditView id={route.id} account={account} context={context} />;
+  }
+}
 
 export function App() {
   const { route, error } = useRoute();
-  const [saved, setSaved] = useState(readSaved);
+  const account = useAccount();
+  const { saved, setSaved, saveError } = useSaved(account);
   const guides = usePolledJson<GuideSnapshot>("data/guides.json");
-  useEffect(() => writeSaved(saved), [saved]);
-  const pickParty = (party: string[]) => {
-    setSaved({ ...saved, party });
-    location.hash = makeHash({ tab: "party", shared: null });
-  };
-
   return (
     <>
-      <header>
-        <h1><Icon name="character" />실팰 수첩</h1>
-        <nav>{TABS.map(([target, name]) => <a key={name} href={makeHash(target)} aria-current={route?.tab === target.tab ? "page" : undefined}><span className="orb"><Icon name={target.tab} /></span>{name}</a>)}</nav>
-      </header>
+      <Header tab={route?.tab} account={account} />
       <main>
+        {saveError && <p className="alert" role="alert">계정에 저장하지 못했습니다. {saveError}</p>}
         {!guides.data ? <p className="empty">{guides.error ?? "육성 자료를 읽는 중입니다."}</p>
           : route === null ? <p className="empty">링크를 열 수 없습니다. {error}</p>
-          : route.tab === "character" ? <RosterView selected={route.id} guides={guides.data.guides} roster={saved.roster} onChange={(roster) => setSaved({ ...saved, roster })} onPickParty={pickParty} />
-          : route.tab === "party" ? <PartyView context={{ roster: saved.roster, guides: guides.data.guides }} shared={route.shared} party={saved.party} onChange={(party) => setSaved({ ...saved, party })} onPickParty={pickParty} />
-          : route.tab === "tier" ? <TierView guides={guides.data.guides} roster={saved.roster} />
-          : <ItemsView guides={guides.data.guides} roster={saved.roster} />}
+          : account.status === "loading" ? <p className="empty">계정을 확인하는 중입니다.</p>
+          : account.status === "error" ? <p className="empty">계정의 기록을 읽지 못했습니다. {account.message} <button className="key" onClick={leaveAccount}>로그아웃</button></p>
+          : <Screen route={route} account={account} guides={guides.data.guides} saved={saved} onSave={setSaved} />}
       </main>
       <footer>실버 팰리스의 비공식 팬 제작물입니다. 캐릭터, 동기, 깨달음, 장비 그림의 권리는 게임사에 있습니다.</footer>
     </>

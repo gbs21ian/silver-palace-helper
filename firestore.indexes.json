@@ -1,0 +1,7 @@
+{
+  "indexes": [
+    { "collectionGroup": "posts", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "members", "arrayConfig": "CONTAINS" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "posts", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "members", "arrayConfig": "CONTAINS" }, { "fieldPath": "likes", "order": "DESCENDING" }] }
+  ],
+  "fieldOverrides": []
+}

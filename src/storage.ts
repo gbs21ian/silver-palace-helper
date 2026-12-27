@@ -1,6 +1,6 @@
 import { getCharacter } from "../shared/characters.ts";
-import { PARTY_SIZE } from "../shared/party.ts";
 import type { Growth, Roster } from "../shared/growth.ts";
+import { PARTY_SIZE } from "../shared/party.ts";
 
 const KEY = "silver-palace-helper";
 export type Saved = { roster: Roster; party: (string | null)[] };
@@ -11,16 +11,20 @@ function assertGrowth(id: string, g: Growth): void {
   if (!isValid) throw new Error(`저장된 ${id} 육성 정보의 형식이 잘못되었습니다.`);
 }
 
-export function readSaved(): Saved {
-  const text = localStorage.getItem(KEY);
-  if (text === null) return { roster: {}, party: Array(PARTY_SIZE).fill(null) };
-  const saved = JSON.parse(text) as Saved;
-  for (const [id, growth] of Object.entries(saved.roster)) {
+/** 브라우저나 계정에 저장된 값을 확인하고, 육성 기록과 파티만 꺼낸다. */
+export function parseSaved(value: unknown): Saved {
+  const { roster, party } = value as Saved;
+  for (const [id, growth] of Object.entries(roster)) {
     getCharacter(id);
     assertGrowth(id, growth);
   }
-  if (saved.party.length !== PARTY_SIZE) throw new Error("저장된 파티의 칸 수가 잘못되었습니다.");
-  return saved;
+  if (party.length !== PARTY_SIZE) throw new Error("저장된 파티의 칸 수가 잘못되었습니다.");
+  return { roster, party };
+}
+
+export function readSaved(): Saved {
+  const text = localStorage.getItem(KEY);
+  return text === null ? { roster: {}, party: Array(PARTY_SIZE).fill(null) } : parseSaved(JSON.parse(text));
 }
 
 export function writeSaved(saved: Saved): void {
