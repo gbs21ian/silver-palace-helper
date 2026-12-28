@@ -113,3 +113,26 @@ test("신고는 한 번만 하고 운영자만 본다", async () => {
   await assertSucceeds(getDocs(collection(open("boss"), "reports")));
   await assertFails(setDoc(doc(open("b"), "admins/b"), {}));
 });
+
+test("건의는 회원만 1분에 하나 보내고 운영자만 본다", async () => {
+  const send = (uid: string, id: string, change: object = {}) => {
+    const db = open(uid);
+    const batch = writeBatch(db);
+    batch.set(doc(db, "feedback", id), { kind: "버그", body: "내용", createdAt: serverTimestamp(), ...change });
+    batch.update(doc(db, "users", uid), { lastPostAt: serverTimestamp() });
+    return batch.commit();
+  };
+  await assertFails(send("b", "x", { kind: "없음" }));
+  await assertFails(send("b", "x", { body: "" }));
+  await assertFails(send("b", "x", { body: "가".repeat(1001) }));
+  await assertFails(send("b", "x", { uid: "b" }));
+  await assertFails(setDoc(doc(open("b"), "feedback/x"), { kind: "버그", body: "내용", createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(openGuest(), "feedback/x"), { kind: "버그", body: "내용", createdAt: serverTimestamp() }));
+  await assertSucceeds(send("b", "x"));
+  await assertFails(send("b", "y"));
+  await assertFails(createPost(open("b"), "b"));
+  await assertFails(getDocs(collection(open("b"), "feedback")));
+  await assertFails(deleteDoc(doc(open("b"), "feedback/x")));
+  await assertSucceeds(getDocs(collection(open("boss"), "feedback")));
+  await assertSucceeds(deleteDoc(doc(open("boss"), "feedback/x")));
+});

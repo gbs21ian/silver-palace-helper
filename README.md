@@ -31,7 +31,7 @@ npm start
 - `src/firebaseConfig.ts`: 프로젝트의 공개 식별자입니다. 서비스 계정 키는 이 저장소에 넣지 않습니다.
 - `firestore.rules`: 누가 무엇을 읽고 쓸 수 있는지 정합니다. 고치면 Firebase에도 올려야 적용됩니다. 새 캐릭터를 추가할 때 이 파일의 목록에도 넣습니다.
 - `firestore.indexes.json`: 캐릭터별로 공략을 찾을 때 쓰는 색인입니다.
-- 운영자는 Firebase 콘솔의 Firestore에서 `admins` 컬렉션에 본인 UID를 문서 ID로 만들어 지정합니다. 신고는 운영자의 계정 화면에 나옵니다.
+- 운영자는 Firebase 콘솔의 Firestore에서 `admins` 컬렉션에 본인 UID를 문서 ID로 만들어 지정합니다. 신고와 건의는 운영자의 계정 화면에 나옵니다.
 
 규칙과 색인을 올리는 명령입니다.
 

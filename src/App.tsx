@@ -3,6 +3,7 @@ import type { GuideBook, GuideSnapshot } from "../shared/guide.ts";
 import { leaveAccount, useAccount, type Account } from "./account.ts";
 import { AccountView } from "./AccountView.tsx";
 import { usePolledJson } from "./api.ts";
+import { FeedbackView } from "./FeedbackView.tsx";
 import { GiftsView } from "./GiftsView.tsx";
 import { Icon } from "./Icon.tsx";
 import { ItemsView } from "./ItemsView.tsx";
@@ -51,6 +52,7 @@ function Screen({ route, account, guides, saved, onSave }: ScreenProps) {
     case "news": return <NewsView />;
     case "safes": return <SafesView />;
     case "gifts": return <GiftsView />;
+    case "feedback": return <FeedbackView account={account} />;
     case "account": return <AccountView account={account} saved={saved} />;
     case "posts": return <PostListView />;
     case "post": return <PostView id={route.id} account={account} context={context} onPick={pickParty} />;
@@ -75,7 +77,7 @@ export function App() {
           : account.status === "error" ? <p className="empty">계정의 기록을 읽지 못했습니다. {account.message} <button className="key" onClick={leaveAccount}>로그아웃</button></p>
           : <Screen route={route} account={account} guides={guides.data.guides} saved={saved} onSave={setSaved} />}
       </main>
-      <footer>실버 팰리스의 비공식 팬 제작물입니다. 캐릭터, 동기, 깨달음, 장비, 지도 그림의 권리는 게임사에 있습니다.</footer>
+      <footer>실버 팰리스의 비공식 팬 제작물입니다. 캐릭터, 동기, 깨달음, 장비, 지도 그림의 권리는 게임사에 있습니다. <a href={makeHash({ tab: "feedback" })}>버그 제보와 건의</a></footer>
     </>
   );
 }

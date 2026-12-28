@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { NICKNAME_MAX, NICKNAME_MIN } from "../shared/post.ts";
 import { createMember, deleteAccount, leaveAccount, signIn, type Account, type Member } from "./account.ts";
+import { deleteFeedback, listFeedback } from "./feedback.ts";
 import { PostRow } from "./PostRow.tsx";
 import { deleteReport, listMyPosts, listReports } from "./posts.ts";
 import { makeHash } from "./route.ts";
@@ -72,6 +73,24 @@ function ReportList() {
   );
 }
 
+function FeedbackList() {
+  const { data, error, setData } = useLoaded("feedback", listFeedback);
+  const { message, run } = useTask();
+  if (!data) return <Status error={error} waiting="건의를 읽는 중입니다." />;
+  if (data.length === 0) return <p className="empty">읽을 건의가 없습니다.</p>;
+  const close = (id: string) => run(async () => {
+    await deleteFeedback(id);
+    setData(data.filter((feedback) => feedback.id !== id));
+    return "건의를 지웠습니다.";
+  });
+  return (
+    <>
+      <ul className="rows">{data.map(({ id, kind, body, createdAt }) => <li key={id} className="row"><span className="text"><b>{kind}</b><span className="note">{body}</span><small>{createdAt.toLocaleString("ko-KR")}</small></span><button className="key" onClick={() => close(id)}>지우기</button></li>)}</ul>
+      <p role="status">{message}</p>
+    </>
+  );
+}
+
 function MemberPanel({ member }: { member: Member }) {
   const { isBusy, message, run } = useTask();
   const removeAccount = () => run(async () => {
@@ -89,6 +108,7 @@ function MemberPanel({ member }: { member: Member }) {
       </section>
       <section><h2>내가 올린 공략</h2><MyPosts uid={member.uid} /></section>
       {member.isAdmin && <section><h2>들어온 신고</h2><ReportList /></section>}
+      {member.isAdmin && <section><h2>버그 제보와 건의</h2><FeedbackList /></section>}
     </>
   );
 }

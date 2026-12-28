@@ -9,6 +9,12 @@ service cloud.firestore {
     function changedOnly(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
     function hasLength(text, min, max) { return text is string && text.size() >= min && text.size() <= max; }
 
+    // 도배를 막기 위해 공략과 건의를 합쳐 1분에 하나만 받는다. 함께 users의 lastPostAt을 갱신해야 한다.
+    function keepsInterval() {
+      return getAfter(user(me())).data.lastPostAt == request.time
+        && get(user(me())).data.get('lastPostAt', timestamp.value(0)) < request.time - duration.value(1, 'm');
+    }
+
     // 육성 기록은 본인만 본다. 공개되는 것은 공략에 적힌 닉네임뿐이다.
     match /users/{uid} {
       function hasValidRecord(data) {
@@ -28,11 +34,6 @@ service cloud.firestore {
         return members is list && members.size() == 4 && members.toSet().size() == 4 && members.hasOnly([
           'cinderella', 'detective', 'rex', 'alf', 'bentham', 'tinsley', 'cordelia', 'lorin', 'kaboom', 'redrose',
           'cynthia', 'morgane', 'grimm', 'gucia', 'argos', 'susan', 'bluetongue', 'gratia', 'firtho', 'feys']);
-      }
-      // 도배를 막기 위해 1분에 한 편만 받는다. 글과 함께 users의 lastPostAt을 갱신해야 한다.
-      function keepsInterval() {
-        return getAfter(user(me())).data.lastPostAt == request.time
-          && get(user(me())).data.get('lastPostAt', timestamp.value(0)) < request.time - duration.value(1, 'm');
       }
       function togglesMyLike() {
         return changedOnly(['likes']) && (
@@ -64,6 +65,14 @@ service cloud.firestore {
       allow create: if request.auth != null && exists(user(me())) && request.resource.data.keys().hasOnly(['postId', 'reason', 'createdAt'])
         && id == request.resource.data.postId + '_' + me() && exists(post(request.resource.data.postId))
         && hasLength(request.resource.data.reason, 1, 20) && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+    }
+
+    // 버그 제보와 건의. 누가 보냈는지는 남기지 않고, 내용은 운영자만 본다.
+    match /feedback/{id} {
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['kind', 'body', 'createdAt'])
+        && request.resource.data.kind in ['버그', '틀린 정보', '건의'] && hasLength(request.resource.data.body, 1, 1000)
+        && request.resource.data.createdAt == request.time && keepsInterval();
       allow read, delete: if isAdmin();
     }
 
