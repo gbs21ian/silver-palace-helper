@@ -61,6 +61,7 @@ npm run test:rules
 | 이벤트 공지 | 공식 홈페이지 | 수집할 때마다 |
 | 픽업과 이벤트 일정 | 공식 홈페이지 "버전 일정표" (이미지) | 수동: `shared/schedule.ts` |
 | 금고 번호와 위치 | Silver Palace Wiki(지상 좌표), silverpalacebuild.com(하수도 위치와 가는 길), 아카라이브 채널 정리글(한국어 위치와 풀이) | 수동: `shared/safes.ts` |
+| 선물 취향과 그림 | 김낑꽁 블로그(한국어 이름, 취향), Silver Palace Wiki(취향 대조, 그림), 나무위키(의뢰 이름) | 수동: `shared/gifts.ts` |
 | 스킬·동기·깨달음·장비 | 아카라이브 채널 이잘키 시트 | 수집할 때마다 |
 | 파티 순위와 상대 DPS | 아카라이브 캐릭터 도감 1.0 (이미지) | 수동: `shared/teams.ts` |
 | 티어표(5개를 하나로 합산) | 게임와이, kimkkong, Pocket Gamer, Beebom, gacha.gg | 수동: `shared/tierLists.ts` |

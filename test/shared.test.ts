@@ -13,6 +13,7 @@ import { TIER_LISTS, buildTierConsensus } from "../shared/tierLists.ts";
 import { parseCoupons } from "../server/coupons.ts";
 import { parseEndsAt } from "../server/notices.ts";
 import { SCHEDULE, describeTiming, findPhase, listCurrent, parseEnd } from "../shared/schedule.ts";
+import { GIFTS, SPECIAL_GIFTS, listLikedGifts } from "../shared/gifts.ts";
 import { SAFES, SEWERS, placeOnMap } from "../shared/safes.ts";
 import { parseSaved } from "../src/storage.ts";
 import { makeHash, parseHash, type Route } from "../src/route.ts";
@@ -212,4 +213,10 @@ test("금고는 번호가 네 자리이고, 지도 안에 있으며, 하수도 �
     assert.ok(spot.x > x && spot.x < x + width && spot.y > y && spot.y < y + height, id);
   }
   assert.deepEqual(["images/map/city.webp", ...Object.values(SEWERS).map((s) => s.image)].filter((path) => !existsSync(join(import.meta.dirname, "../public", path))), []);
+});
+
+test("탐정을 뺀 모든 캐릭터에게 좋아하는 선물이 있고, 그림 파일이 있다", () => {
+  for (const { id } of CHARACTERS) assert.equal(listLikedGifts(id).length, id === "detective" ? 0 : id === "rex" ? 2 : 3, id);
+  [...GIFTS.flatMap((gift) => gift.likedBy), ...Object.keys(SPECIAL_GIFTS)].forEach(getCharacter);
+  for (const { image } of [...GIFTS, ...Object.values(SPECIAL_GIFTS)]) assert.ok(existsSync(`public/${image}`), image);
 });
