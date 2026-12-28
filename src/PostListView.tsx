@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CHARACTERS, getCharacter } from "../shared/characters.ts";
+import { CommunityPosts } from "./CommunityPosts.tsx";
 import { Portrait } from "./Portrait.tsx";
 import { PostRow } from "./PostRow.tsx";
 import { listPosts, type PostFilter, type PostSort } from "./posts.ts";
@@ -33,9 +34,10 @@ function PostList({ filter }: { filter: PostFilter }) {
 export function PostListView() {
   const [filter, setFilter] = useState<PostFilter>({ sort: "createdAt", member: null });
   return (
+    <>
     <section>
       <h2>파티 공략</h2>
-      <p className="hint">캐릭터를 누르면 그 캐릭터가 들어간 공략만 나옵니다.</p>
+      <p className="hint">캐릭터를 누르면 그 캐릭터가 들어간 공략과 아래 디시 글만 나옵니다.</p>
       <div className="bench" role="group" aria-label="캐릭터">{CHARACTERS.map(({ id, name }) => (
         <button key={id} className="tile" aria-pressed={filter.member === id} onClick={() => setFilter({ ...filter, member: filter.member === id ? null : id })}><Portrait id={id} /><b>{name}</b></button>
       ))}</div>
@@ -45,5 +47,10 @@ export function PostListView() {
       </div>
       <PostList filter={filter} />
     </section>
+    <section>
+      <h2>디시 새 공략</h2>
+      <CommunityPosts member={filter.member} />
+    </section>
+    </>
   );
 }

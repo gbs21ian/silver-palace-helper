@@ -10,6 +10,7 @@ import { parsePartyNote } from "../shared/partyNote.ts";
 import { findNextInvestment, recommendParties, scoreParty } from "../shared/party.ts";
 import { DEALERS, TEAM_COUNT, TEAM_RANKINGS, buildSynergyTable } from "../shared/teams.ts";
 import { TIER_LISTS, buildTierConsensus } from "../shared/tierLists.ts";
+import { cutExcerpt, findMentioned, parseBody, parseList } from "../server/communityPosts.ts";
 import { parseCoupons } from "../server/coupons.ts";
 import { parseEndsAt } from "../server/notices.ts";
 import { SCHEDULE, describeTiming, findPhase, listCurrent, parseEnd } from "../shared/schedule.ts";
@@ -219,4 +220,19 @@ test("탐정을 뺀 모든 캐릭터에게 좋아하는 선물이 있고, 그림
   for (const { id } of CHARACTERS) assert.equal(listLikedGifts(id).length, id === "detective" ? 0 : id === "rex" ? 2 : 3, id);
   [...GIFTS.flatMap((gift) => gift.likedBy), ...Object.keys(SPECIAL_GIFTS)].forEach(getCharacter);
   for (const { image } of [...GIFTS, ...Object.values(SPECIAL_GIFTS)]) assert.ok(existsSync(`public/${image}`), image);
+});
+
+test("디시 목록에서 공지를 빼고, 본문은 짝이 맞는 div까지 읽는다", () => {
+  const row = (type: string, no: number) => `<tr class="ub-content us-post" data-no="${no}" data-type="${type}"><td class="gall_tit"><a href="/mgallery/board/view/?id=silverpalace&no=${no}"><em></em>렉스 &amp; 틴슬리</a><a class="reply_numbox" href="x">[5]</a></td><td class="gall_date" title="2026-12-27 10:11:12">12.27</td><td class="gall_recommend">10</td></tr>`;
+  assert.deepEqual(parseList(row("icon_notice", 1) + row("icon_recomimg", 2)), [{ id: "2", title: "렉스 & 틴슬리", likes: 10, postedAt: "2026-12-27T10:11:12+09:00" }]);
+  assert.throws(() => parseList(row("icon_notice", 1)), /하나도 찾지/);
+  assert.equal(parseBody('<div class="write_div" style=""><p>앞</p><div>안<script>var a;</script></div>뒤 - dc official App</div><div>광고</div>'), "앞 안 뒤");
+  assert.throws(() => parseBody("<p>삭제된 글</p>"), /본문을 찾지/);
+});
+
+test("그림과 탐정은 제목에서만 캐릭터로 보고, 앞부분에서 주소를 뺀다", () => {
+  assert.deepEqual(findMentioned("그림 공략", "탐정님, 렉스와 씁니다"), ["grimm", "rex"]);
+  assert.deepEqual(findMentioned("파티", "그림 파일 참고"), []);
+  assert.equal(cutExcerpt("보기 https://a.b/c 끝"), "보기 끝");
+  assert.equal(cutExcerpt("가".repeat(200)).length, 141);
 });
