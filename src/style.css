@@ -135,7 +135,7 @@ h2 + .rows { margin-top:20px; }
 .listhead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin:18px 0 14px; } .listhead .tabs { margin:0; } .listhead .tabs button { padding:0 22px; } .post .body { max-width:72ch; margin:24px 0; font-size:16px; line-height:1.8; white-space:pre-wrap; }
 .gate { max-width:640px; margin-left:auto; margin-right:auto; padding:26px 30px 24px; background:var(--panel); border:16px solid transparent; border-image:var(--frame) 16 fill; background-clip:padding-box; } .gate > h2 { margin-bottom:26px; }
 .sheet { max-width:760px; margin-top:28px; } form label:not(.check) { display:grid; gap:6px; margin-top:18px; color:var(--gold); font-family:var(--display); }
-form input:not([type=radio]), textarea { width:100%; padding:10px 12px; font:15px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--ink); background:#04050b; border:1px solid var(--line); resize:vertical; } form input:focus, textarea:focus { outline:0; border-color:var(--gold); }
+form input:not([type=radio]), form select, textarea { width:100%; padding:10px 12px; font:15px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; color:var(--ink); background:#04050b; border:1px solid var(--line); resize:vertical; } form input:focus, form select:focus, textarea:focus { outline:0; border-color:var(--gold); }
 input[type=radio] { accent-color:var(--gold); } .pips input[type=radio] { padding:0; } details { margin-top:22px; color:var(--dim); } summary { cursor:pointer; width:max-content; } details .check { margin-right:18px; }
 .alert { margin:0 0 14px; padding:10px 16px; color:var(--bad); background:var(--shade); border:1px solid var(--bad); }
 
