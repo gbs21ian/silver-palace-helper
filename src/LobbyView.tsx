@@ -55,7 +55,7 @@ export function LobbyView({ account, context, party }: LobbyViewProps) {
         <PlayerPlate account={account} context={context} />
         <nav aria-label="로비"><ul className="rows">
           <MenuRow route={{ tab: "party", shared: null }} title="파티 만들기">{members.length === 0 ? "직접 짜거나 자동으로 추천받습니다" : <span className="faces">{members.map((id) => <Portrait key={id} id={id} />)}</span>}</MenuRow>
-          <MenuRow route={{ tab: "posts" }} title="파티 공략 보기">다른 사람이 올린 파티를 봅니다</MenuRow>
+          <MenuRow route={{ tab: "posts" }} title="파티 공략 보기">올라온 파티와 디시 새 공략을 봅니다</MenuRow>
           <MenuRow route={{ tab: "write" }} title="내 파티 공유하기">지금 짠 파티에 설명을 붙여 올립니다</MenuRow>
           <MenuRow route={{ tab: "character", id: host }} title="내 캐릭터">육성 상황을 적고 다음에 할 일을 봅니다</MenuRow>
           <MenuRow route={{ tab: "tier" }} title="티어표">공개된 티어표 5개를 하나로 합쳤습니다</MenuRow>

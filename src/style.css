@@ -115,7 +115,7 @@ input[type=range]::-webkit-slider-thumb { appearance:none; width:13px; height:13
 .player dl { display:flex; gap:28px; margin:0; padding:10px 16px; background:var(--shade); } .player dl div { display:grid; border:0; padding:0; gap:0; grid-template-columns:auto; } .player dt { font-size:14px; } .player dd { font:400 34px/1.2 var(--display); font-variant-numeric:lining-nums; color:#fff2ae; } .player dd small { font-size:17px; }
 
 /* 공략과 계정 */
-h2 + .rows { margin-top:20px; }
+h2 + .rows { margin-top:20px; } .excerpt { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:14px; overflow-wrap:anywhere; } .mentions { display:flex; align-items:center; gap:5px; }
 .coupons { grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr)); } .coupon b { font-size:21px; letter-spacing:.04em; user-select:all; overflow-wrap:anywhere; } .coupon [role=status] { color:var(--gold); }
 .calendar ul { list-style:none; margin:0; padding:0; background:var(--panel); border:1px solid #ffffff2b; } .calendar h3 { margin:22px 0 8px; } .period { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px 14px; padding:12px 18px 14px; } .period + .period { border-top:1px solid #ffffff1c; } .period .portrait { width:42px; } .period .badge { display:none; }
 .period .text, .when { display:grid; gap:2px; } .period .text:first-child { grid-column:1/3; } .period b { font:500 17px/1.35 var(--display); color:var(--ink); } .when { text-align:right; } .when b { color:var(--gold); } [data-phase=upcoming] .when b { color:var(--dim); }
