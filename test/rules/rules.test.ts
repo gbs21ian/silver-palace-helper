@@ -51,6 +51,14 @@ test("육성 기록은 본인만 읽고 쓴다", async () => {
   await assertFails(updateDoc(doc(open("a"), "users/a"), { lastPostAt: Timestamp.fromMillis(0) }));
 });
 
+test("파티는 한 개(예전 기록)나 다섯 개의 칸 수만 받는다", async () => {
+  const save = (size: number) => updateDoc(doc(open("a"), "users/a"), { party: Array(size).fill(null) });
+  await assertSucceeds(save(20));
+  await assertSucceeds(save(4));
+  await assertFails(save(24));
+  await assertFails(save(8));
+});
+
 test("가입할 때 닉네임 길이와 칸을 확인한다", async () => {
   await assertSucceeds(setDoc(doc(open("c"), "users/c"), RECORD));
   await assertFails(setDoc(doc(open("d"), "users/d"), { ...RECORD, nickname: "가" }));

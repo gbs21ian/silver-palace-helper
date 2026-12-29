@@ -4,6 +4,9 @@ import { calculateGrowth, type Roster } from "./growth.ts";
 import { TEAM_RANKINGS, type RankedTeam } from "./teams.ts";
 
 export const PARTY_SIZE = 4;
+export const PARTY_COUNT = 5;
+/** 빈 자리는 null이다. */
+export type Party = (string | null)[];
 
 /** 이잘키 시트의 투자 순서(메인딜러 > 제압 > 힐러 > 서포터)를 비중으로 옮긴 값 */
 const GROWTH_WEIGHT: Record<Role, number> = { "딜러": 4, "제압": 3, "힐러": 2, "서포터": 1 };

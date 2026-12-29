@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { deleteField, doc, updateDoc, type FieldValue } from "firebase/firestore";
 import type { Account } from "./account.ts";
 import { db, describeError } from "./firebase.ts";
-import { readSaved, writeSaved, type Saved } from "./storage.ts";
+import { makeRecord, readSaved, writeSaved, type Saved } from "./storage.ts";
 
 const SAVE_DELAY = 500;
 
@@ -12,7 +12,7 @@ function listChanges(before: Saved, after: Saved): Record<string, object | Field
   const ids = new Set([...Object.keys(before.roster), ...Object.keys(after.roster)]);
   return {
     ...Object.fromEntries([...ids].filter((id) => !isSame(sortKeys(before.roster[id]), sortKeys(after.roster[id]))).map((id) => [`roster.${id}`, after.roster[id] ?? deleteField()])),
-    ...(isSame(before.party, after.party) ? {} : { party: after.party }),
+    ...(isSame(before.parties, after.parties) ? {} : { party: makeRecord(after).party }),
   };
 }
 

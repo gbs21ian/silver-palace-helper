@@ -17,9 +17,10 @@ service cloud.firestore {
 
     // 육성 기록은 본인만 본다. 공개되는 것은 공략에 적힌 닉네임뿐이다.
     match /users/{uid} {
+      // party는 네 자리 파티 5개를 이은 것이다. 파티가 하나였을 때의 기록은 다시 저장하기 전까지 4칸이다.
       function hasValidRecord(data) {
         return data.keys().hasOnly(['nickname', 'roster', 'party', 'lastPostAt']) && hasLength(data.nickname, 2, 12)
-          && data.roster is map && data.roster.size() <= 100 && data.party is list && data.party.size() == 4;
+          && data.roster is map && data.roster.size() <= 100 && data.party is list && data.party.size() in [4, 20];
       }
       allow read, delete: if me() == uid;
       allow create: if me() == uid && hasValidRecord(request.resource.data) && !('lastPostAt' in request.resource.data);

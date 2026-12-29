@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CHARACTERS, getCharacter } from "../shared/characters.ts";
-import { calculateMemberGrowth, type PartyContext } from "../shared/party.ts";
+import { calculateMemberGrowth, type Party, type PartyContext } from "../shared/party.ts";
 import type { Account } from "./account.ts";
 import { Figure } from "./Figure.tsx";
 import { Icon } from "./Icon.tsx";
@@ -43,7 +43,7 @@ function RecentPosts() {
   return <ul className="rows">{data.posts.map((post) => <PostRow key={post.id} post={post} />)}</ul>;
 }
 
-type LobbyViewProps = { account: Account; context: PartyContext; party: (string | null)[] };
+type LobbyViewProps = { account: Account; context: PartyContext; party: Party };
 
 export function LobbyView({ account, context, party }: LobbyViewProps) {
   const host = chooseHost(context);
@@ -54,7 +54,7 @@ export function LobbyView({ account, context, party }: LobbyViewProps) {
         <Figure id={host} />
         <PlayerPlate account={account} context={context} />
         <nav aria-label="로비"><ul className="rows">
-          <MenuRow route={{ tab: "party", shared: null }} title="파티 만들기">{members.length === 0 ? "직접 짜거나 자동으로 추천받습니다" : <span className="faces">{members.map((id) => <Portrait key={id} id={id} />)}</span>}</MenuRow>
+          <MenuRow route={{ tab: "party", shared: null }} title="파티 만들기">{members.length === 0 ? "파티를 5개까지 직접 짜거나 추천받습니다" : <span className="faces">{members.map((id) => <Portrait key={id} id={id} />)}</span>}</MenuRow>
           <MenuRow route={{ tab: "posts" }} title="파티 공략 보기">다른 사람이 올린 파티를 봅니다</MenuRow>
           <MenuRow route={{ tab: "write" }} title="내 파티 공유하기">지금 짠 파티에 설명을 붙여 올립니다</MenuRow>
           <MenuRow route={{ tab: "character", id: host }} title="내 캐릭터">육성 상황을 적고 다음에 할 일을 봅니다</MenuRow>

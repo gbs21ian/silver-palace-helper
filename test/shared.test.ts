@@ -15,7 +15,7 @@ import { parseEndsAt } from "../server/notices.ts";
 import { SCHEDULE, describeTiming, findPhase, listCurrent, parseEnd } from "../shared/schedule.ts";
 import { GIFTS, SPECIAL_GIFTS, listLikedGifts } from "../shared/gifts.ts";
 import { SAFES, SEWERS, placeOnMap } from "../shared/safes.ts";
-import { parseSaved } from "../src/storage.ts";
+import { makeRecord, parseSaved } from "../src/storage.ts";
 import { makeHash, parseHash, type Route } from "../src/route.ts";
 
 // 시트 1.0의 전투 스타일, 스킬 레벨, 핵심 돌파, 추천 파티 칸을 그대로 옮긴 표본
@@ -168,8 +168,8 @@ test("개수로 적은 예전 장비 기록은 앞쪽 부위부터 켠 기록으
   const { gearPieces: _, ...rest } = NEW_GROWTH;
   const party = [null, null, null, null];
   assert.deepEqual(parseSaved({ roster: { rex: { ...rest, setPieces: 3 } }, party }).roster.rex, { ...rest, gearPieces: [true, true, true, false] });
-  const saved = { roster: { rex: { ...rest, gearPieces: [true, false, false, true] } }, party };
-  assert.deepEqual(parseSaved(saved), saved);
+  const roster = { rex: { ...rest, gearPieces: [true, false, false, true] } };
+  assert.deepEqual(parseSaved({ roster, party }).roster, roster);
   assert.throws(() => parseSaved({ roster: { rex: { ...rest, gearPieces: [true] } }, party }), /rex/);
 });
 
@@ -219,4 +219,14 @@ test("탐정을 뺀 모든 캐릭터에게 좋아하는 선물이 있고, 그림
   for (const { id } of CHARACTERS) assert.equal(listLikedGifts(id).length, id === "detective" ? 0 : id === "rex" ? 2 : 3, id);
   [...GIFTS.flatMap((gift) => gift.likedBy), ...Object.keys(SPECIAL_GIFTS)].forEach(getCharacter);
   for (const { image } of [...GIFTS, ...Object.values(SPECIAL_GIFTS)]) assert.ok(existsSync(`public/${image}`), image);
+});
+
+test("파티가 하나인 예전 기록은 첫 파티로 옮기고, 다섯 파티는 한 줄로 저장했다가 그대로 읽는다", () => {
+  const empty = [null, null, null, null];
+  const old = parseSaved({ roster: {}, party: ["rex", null, "alf", null] });
+  assert.deepEqual(old.parties, [["rex", null, "alf", null], empty, empty, empty, empty]);
+  const saved = { roster: {}, parties: [empty, ["rex", "tinsley", "cynthia", "morgane"], empty, empty, ["alf", null, null, null]] };
+  assert.equal(makeRecord(saved).party.length, 20);
+  assert.deepEqual(parseSaved(makeRecord(saved)), saved);
+  assert.throws(() => parseSaved({ roster: {}, party: Array(8).fill(null) }), /칸 수/);
 });

@@ -9,6 +9,7 @@ import { isDenied } from "./firebase.ts";
 import { Icon } from "./Icon.tsx";
 import { ScoreDetails } from "./PartyView.tsx";
 import { formatDate } from "./PostRow.tsx";
+import { PickButton, type PickTarget } from "./PickButton.tsx";
 import { changeLike, deletePost, readMyLike, readPost, reportPost } from "./posts.ts";
 import { makeHash } from "./route.ts";
 import { Status } from "./Status.tsx";
@@ -66,9 +67,9 @@ function DeleteButton({ post }: { post: Post }) {
   return <><button className="key" disabled={isBusy} onClick={remove}>삭제</button><span role="status">{message}</span></>;
 }
 
-type PostViewProps = { id: string; account: Account; context: PartyContext; onPick: (members: string[]) => void };
+type PostViewProps = { id: string; account: Account; context: PartyContext; target: PickTarget };
 
-export function PostView({ id, account, context, onPick }: PostViewProps) {
+export function PostView({ id, account, context, target }: PostViewProps) {
   const { data: post, error } = useLoaded(id, () => readPost(id));
   if (!post) return <Status error={error} waiting="공략을 읽는 중입니다." />;
   const member = account.status === "member" ? account : null;
@@ -87,7 +88,7 @@ export function PostView({ id, account, context, onPick }: PostViewProps) {
       <p className="body">{post.body}</p>
       <div className="actions">
         {member ? <LikeButton post={post} member={member} /> : <a className="key" href={makeHash({ tab: "account" })}><Icon name="like" />로그인하고 추천 {post.likes}</a>}
-        <button className="key" onClick={() => onPick(post.members)}>내 파티로 가져오기</button>
+        <PickButton members={post.members} target={target} />
         <CopyLink label="링크 복사" route={{ tab: "post", id }} />
         {isMine && <a className="key" href={makeHash({ tab: "edit", id })}>고치기</a>}
         {(isMine || member?.isAdmin) && <DeleteButton post={post} />}

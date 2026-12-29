@@ -1,12 +1,13 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { CHARACTERS, ELEMENTS, getCharacter } from "../shared/characters.ts";
 import { ROLES } from "../shared/guide.ts";
-import { calculateMemberGrowth, findNextInvestment, recommendParties, scoreParty, type PartyContext, type PartyScore, type TeamMatch } from "../shared/party.ts";
+import { calculateMemberGrowth, findNextInvestment, recommendParties, scoreParty, type Party, type PartyContext, type PartyScore, type TeamMatch } from "../shared/party.ts";
 import { DEALERS, TEAM_RANKINGS, listRankedTeams } from "../shared/teams.ts";
 import { CopyLink } from "./CopyLink.tsx";
 import { Figure } from "./Figure.tsx";
 import { Icon } from "./Icon.tsx";
 import { Lineup } from "./Lineup.tsx";
+import { PickButton, type PickTarget } from "./PickButton.tsx";
 import { Portrait } from "./Portrait.tsx";
 import { RankedTeams } from "./RankedTeams.tsx";
 import { makeHash } from "./route.ts";
@@ -51,9 +52,9 @@ function InvestmentHint({ members, context }: { members: string[]; context: Part
   return id && <p className="hint">먼저 키울 캐릭터: <a href={makeHash({ tab: "character", id })}>{getCharacter(id).name}</a></p>;
 }
 
-type ManualPartyProps = { context: PartyContext; party: (string | null)[]; onChange: (party: (string | null)[]) => void };
+type ManualPartyProps = { context: PartyContext; tabs: ReactNode; party: Party; onChange: (party: Party) => void };
 
-function ManualParty({ context, party, onChange }: ManualPartyProps) {
+function ManualParty({ context, tabs, party, onChange }: ManualPartyProps) {
   const { roster, guides } = context;
   const members = party.filter((id) => id !== null);
   const isFull = members.length === party.length;
@@ -64,6 +65,7 @@ function ManualParty({ context, party, onChange }: ManualPartyProps) {
     <section>
       <h2>직접 짜기</h2>
       <p className="hint">아래에서 캐릭터를 눌러 넣고, 자리의 캐릭터를 눌러 뺍니다. 미보유 캐릭터는 육성도 0%로 계산합니다.</p>
+      {tabs}
       <div className="builder">
         <div className="slots">
           {party.map((id, index) => id === null ? <span key={index} className="slot"><i aria-hidden="true" />빈 자리</span>
@@ -82,38 +84,38 @@ function ManualParty({ context, party, onChange }: ManualPartyProps) {
   );
 }
 
-function SharedParty({ members, context, onPick }: { members: string[]; context: PartyContext; onPick: (members: string[]) => void }) {
+function SharedParty({ members, context, target }: { members: string[]; context: PartyContext; target: PickTarget }) {
   return (
     <section>
       <h2>공유받은 파티</h2>
       <p className="hint">점수는 내 육성 상황으로 계산합니다.</p>
-      <article><Lineup members={members} context={context} /><div><ScoreDetails score={scoreParty(members, context)} /></div><button className="key" onClick={() => onPick(members)}>직접 짜기로 가져오기</button></article>
+      <article><Lineup members={members} context={context} /><div><ScoreDetails score={scoreParty(members, context)} /></div><PickButton members={members} target={target} /></article>
     </section>
   );
 }
 
-function RankingSection({ context, onPick }: { context: PartyContext; onPick: (members: string[]) => void }) {
+function RankingSection({ context, target }: { context: PartyContext; target: PickTarget }) {
   const [dealer, setDealer] = useState(DEALERS[0]!);
   return (
     <section>
       <h2>딜러별 파티 순위</h2>
       <p className="hint">아카 도감 1.0의 순위입니다. 상대 DPS는 작성자의 추정값이며, 같은 딜러의 1위 파티를 100으로 둔 값입니다.</p>
       <div className="bench" role="group" aria-label="딜러">{DEALERS.map((id) => <button key={id} className="tile" aria-pressed={dealer === id} onClick={() => setDealer(id)}><Portrait id={id} /><b>{getCharacter(id).name}</b></button>)}</div>
-      <RankedTeams entries={listRankedTeams().filter((entry) => entry.dealer === dealer)} context={context} onPick={onPick} />
+      <RankedTeams entries={listRankedTeams().filter((entry) => entry.dealer === dealer)} context={context} target={target} />
     </section>
   );
 }
 
-type PartyViewProps = ManualPartyProps & { shared: string[] | null; onPickParty: (members: string[]) => void };
+type PartyViewProps = ManualPartyProps & { shared: string[] | null; target: PickTarget };
 
-export function PartyView({ context, shared, party, onChange, onPickParty }: PartyViewProps) {
+export function PartyView({ context, shared, tabs, party, onChange, target }: PartyViewProps) {
   const { roster, guides } = context;
   const [requireHealer, setRequireHealer] = useState(false);
   const recommended = useMemo(() => recommendParties({ roster, guides }, requireHealer), [roster, guides, requireHealer]);
   return (
     <>
-      {shared && <SharedParty members={shared} context={context} onPick={onPickParty} />}
-      <ManualParty context={context} party={party} onChange={onChange} />
+      {shared && <SharedParty members={shared} context={context} target={target} />}
+      <ManualParty context={context} tabs={tabs} party={party} onChange={onChange} />
       <section>
         <h2>자동 추천</h2>
         <p className="hint">보유한 딜러마다 가장 점수가 높은 파티입니다.</p>
@@ -123,11 +125,11 @@ export function PartyView({ context, shared, party, onChange, onPickParty }: Par
           <article key={score.members.join()}>
             <Lineup members={score.members} context={context} />
             <div><ScoreDetails score={score} /><InvestmentHint members={score.members} context={context} /></div>
-            <button className="key" onClick={() => onPickParty(score.members)}>직접 짜기로 가져오기</button>
+            <PickButton members={score.members} target={target} />
           </article>
         ))}</div>
       </section>
-      <RankingSection context={context} onPick={onPickParty} />
+      <RankingSection context={context} target={target} />
       <SynergyTable guides={guides} />
     </>
   );

@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { CHARACTERS } from "../shared/characters.ts";
 import type { GuideBook, GuideSnapshot } from "../shared/guide.ts";
+import type { Party } from "../shared/party.ts";
 import { leaveAccount, useAccount, type Account } from "./account.ts";
 import { AccountView } from "./AccountView.tsx";
 import { usePolledJson } from "./api.ts";
@@ -9,7 +11,9 @@ import { Icon } from "./Icon.tsx";
 import { ItemsView } from "./ItemsView.tsx";
 import { LobbyView } from "./LobbyView.tsx";
 import { NewsView } from "./NewsView.tsx";
+import { PartyTabs } from "./PartyTabs.tsx";
 import { PartyView } from "./PartyView.tsx";
+import type { PickTarget } from "./PickButton.tsx";
 import { EditView, WriteView } from "./PostForm.tsx";
 import { PostListView } from "./PostListView.tsx";
 import { PostView } from "./PostView.tsx";
@@ -38,15 +42,19 @@ function Header({ tab, account }: { tab: Route["tab"] | undefined; account: Acco
 type ScreenProps = { route: Route; account: Account; guides: GuideBook; saved: Saved; onSave: (saved: Saved) => void };
 
 function Screen({ route, account, guides, saved, onSave }: ScreenProps) {
+  const [selected, setSelected] = useState(0);
   const context = { roster: saved.roster, guides };
-  const pickParty = (party: string[]) => {
-    onSave({ ...saved, party });
+  const party = saved.parties[selected]!;
+  const saveParty = (changed: Party) => onSave({ ...saved, parties: saved.parties.map((old, i) => (i === selected ? changed : old)) });
+  const target: PickTarget = { number: selected + 1, pick: (members) => {
+    saveParty(members);
     location.hash = makeHash({ tab: "party", shared: null });
-  };
+  } };
+  const tabs = <PartyTabs parties={saved.parties} selected={selected} onSelect={setSelected} />;
   switch (route.tab) {
-    case "lobby": return <LobbyView account={account} context={context} party={saved.party} />;
-    case "character": return <RosterView selected={route.id} guides={guides} roster={saved.roster} onChange={(roster) => onSave({ ...saved, roster })} onPickParty={pickParty} />;
-    case "party": return <PartyView context={context} shared={route.shared} party={saved.party} onChange={(party) => onSave({ ...saved, party })} onPickParty={pickParty} />;
+    case "lobby": return <LobbyView account={account} context={context} party={party} />;
+    case "character": return <RosterView selected={route.id} guides={guides} roster={saved.roster} onChange={(roster) => onSave({ ...saved, roster })} target={target} />;
+    case "party": return <PartyView context={context} shared={route.shared} tabs={tabs} party={party} onChange={saveParty} target={target} />;
     case "tier": return <TierView guides={guides} roster={saved.roster} />;
     case "items": return <ItemsView guides={guides} roster={saved.roster} />;
     case "news": return <NewsView />;
@@ -55,8 +63,8 @@ function Screen({ route, account, guides, saved, onSave }: ScreenProps) {
     case "feedback": return <FeedbackView account={account} />;
     case "account": return <AccountView account={account} saved={saved} />;
     case "posts": return <PostListView />;
-    case "post": return <PostView id={route.id} account={account} context={context} onPick={pickParty} />;
-    case "write": return <WriteView account={account} context={context} party={saved.party} />;
+    case "post": return <PostView id={route.id} account={account} context={context} target={target} />;
+    case "write": return <WriteView account={account} context={context} tabs={tabs} party={party} />;
     case "edit": return <EditView id={route.id} account={account} context={context} />;
   }
 }

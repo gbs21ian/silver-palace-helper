@@ -1,5 +1,5 @@
-import type { FormEvent } from "react";
-import type { PartyContext } from "../shared/party.ts";
+import type { FormEvent, ReactNode } from "react";
+import type { Party, PartyContext } from "../shared/party.ts";
 import { BODY_MAX, TITLE_MAX } from "../shared/post.ts";
 import type { Account, Member } from "./account.ts";
 import { isDenied } from "./firebase.ts";
@@ -44,11 +44,14 @@ async function submitNewPost(author: Member, text: PostText, members: string[]):
   }
 }
 
-export function WriteView({ account, context, party }: { account: Account; context: PartyContext; party: (string | null)[] }) {
+type WriteViewProps = { account: Account; context: PartyContext; tabs: ReactNode; party: Party };
+
+export function WriteView({ account, context, tabs, party }: WriteViewProps) {
   const members = party.filter((id) => id !== null);
   return (
     <section>
       <h2>내 파티 공유하기</h2>
+      {tabs}
       {members.length < party.length ? <p className="empty">먼저 <a href={makeHash({ tab: "party", shared: null })}>파티 만들기</a>에서 네 자리를 모두 채우세요.</p>
         : account.status !== "member" ? <p className="empty">공략을 올리려면 <a href={makeHash({ tab: "account" })}>로그인</a>이 필요합니다. 짠 파티는 그대로 남아 있으며, 처음 가입하면 계정으로 옮겨집니다.</p>
         : <PostForm members={members} context={context} initial={{ title: "", body: "" }} submitLabel="공략 올리기" onSubmit={(text) => submitNewPost(account, text, members)} />}

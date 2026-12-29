@@ -8,6 +8,7 @@ import { EquipPanel, LevelPanel, SkillPanel } from "./GrowthPanel.tsx";
 import { Icon } from "./Icon.tsx";
 import { ItemList } from "./ItemList.tsx";
 import { PartyNote } from "./PartyNote.tsx";
+import type { PickTarget } from "./PickButton.tsx";
 import { RankedTeams } from "./RankedTeams.tsx";
 
 function RecommendedItems({ guide }: { guide: Guide }) {
@@ -61,9 +62,9 @@ function NamePlate({ id, style }: { id: string; style: string }) {
   );
 }
 
-type RosterViewProps = { selected: string; guides: GuideBook; roster: Roster; onChange: (roster: Roster) => void; onPickParty: (members: string[]) => void };
+type RosterViewProps = { selected: string; guides: GuideBook; roster: Roster; onChange: (roster: Roster) => void; target: PickTarget };
 
-export function RosterView({ selected, guides, roster, onChange, onPickParty }: RosterViewProps) {
+export function RosterView({ selected, guides, roster, onChange, target }: RosterViewProps) {
   const guide = guides[selected]!;
   const growth = roster[selected];
   const teams = listRankedTeams().filter((entry) => entry.team.members.includes(selected));
@@ -107,7 +108,7 @@ export function RosterView({ selected, guides, roster, onChange, onPickParty }: 
         <GuideDetails guide={guide} />
         <h2>추천 파티</h2>
         <PartyNote id={selected} note={guide.partyNote} roster={roster} />
-        {teams.length > 0 && <><h2>순위에 든 파티</h2><RankedTeams entries={teams} context={{ guides, roster }} onPick={onPickParty} /></>}
+        {teams.length > 0 && <><h2>순위에 든 파티</h2><RankedTeams entries={teams} context={{ guides, roster }} target={target} /></>}
       </div>
     </>
   );
