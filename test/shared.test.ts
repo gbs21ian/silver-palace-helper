@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CHARACTERS, getCharacter } from "../shared/characters.ts";
 import { NEW_GROWTH, calculateGrowth, listNextSteps, type Roster } from "../shared/growth.ts";
-import { parseGuideRows } from "../shared/guide.ts";
+import { SKILL_NAMES, parseGuideRows } from "../shared/guide.ts";
 import { parsePartyNote } from "../shared/partyNote.ts";
 import { findNextInvestment, recommendParties, scoreParty } from "../shared/party.ts";
 import { DEALERS, TEAM_COUNT, TEAM_RANKINGS, buildSynergyTable } from "../shared/teams.ts";
@@ -16,6 +16,7 @@ import { SCHEDULE, describeTiming, findPhase, listCurrent, parseEnd } from "../s
 import { GIFTS, SPECIAL_GIFTS, listLikedGifts } from "../shared/gifts.ts";
 import { SAFES, SEWERS, placeOnMap } from "../shared/safes.ts";
 import { splitMembers } from "../shared/post.ts";
+import { SKILL_ORDER } from "../shared/skillOrder.ts";
 import { makeRecord, parseSaved } from "../src/storage.ts";
 import { makeHash, parseHash, type Route } from "../src/route.ts";
 
@@ -42,8 +43,8 @@ const SHEET: Record<string, [string, string, string, string]> = {
   "틴슬리": ["공명 제압", "10, 10, 10, 5", "2", "탐정, 렉스팟\n1순위 격파요원\n벤담, 신데렐라 사용 가능"],
   "모르가네": ["공명 서포터", "1, 1, 1, 1", "2", "현시점 알프팟에서\n유일하게 사용 중"],
 };
-const HEADER = ["캐릭명", "특성", "전투 스타일", "스킬 레벨"];
-const makeRows = (sheet: typeof SHEET) => [HEADER, ...Object.entries(sheet).flatMap(([name, [style, skills, core, party]]) =>
+const HEADER = [["캐릭명", "특성", "전투 스타일", "스킬 레벨\n(평,스,필,기)", "동기", "재연", "", "", "핵심\n돌파", "추천 파티 (대체)", "리액터", "치명타 확률 계산", "기타"], ["", "", "", "", "", "깨달음", "엔딩효과", "장비세트"]];
+const makeRows = (sheet: typeof SHEET) => [...HEADER, ...Object.entries(sheet).flatMap(([name, [style, skills, core, party]]) =>
   [["", "히어로", style, skills, "", "", "", "", core, party], [], [name]]), ["미출시", "가디언", "미공개"], [], ["분젠"]];
 
 const { guides, unknownNames } = parseGuideRows(makeRows(SHEET));
@@ -63,7 +64,7 @@ test("시트에 캐릭터가 빠지거나 형식이 바뀌면 이름을 밝히�
 });
 
 test("서포터는 스킬 1레벨이 목표라서 스킬 단계를 띄우지 않는다", () => {
-  const steps = listNextSteps(NEW_GROWTH, guides.cynthia!);
+  const steps = listNextSteps(NEW_GROWTH, guides.cynthia!, []);
   assert.equal(steps.some((s) => s.title.startsWith("스킬")), false);
   assert.equal(steps.at(-1)!.title, "다음 핵심 돌파 1돌");
   assert.equal(calculateGrowth({ level: 80, skills: [1, 1, 1, 1], breakthrough: 0, hasMotive: true, hasEpiphany: true, gearPieces: [true, true, true, true] }, guides.cynthia!), 100);
@@ -239,4 +240,20 @@ test("공략의 파티는 4명씩 나누고, 개수나 중복이 틀리면 막�
   assert.throws(() => splitMembers([]), /1개에서/);
   assert.throws(() => splitMembers([...first, "alf"]), /1개에서/);
   assert.throws(() => splitMembers([...first, "alf", "alf", "cynthia", "morgane"]), /서로 다른/);
+});
+
+test("시트의 열 순서가 바뀌어도 제목으로 찾고, 제목이 없어지면 중단한다", () => {
+  const rows = makeRows(SHEET);
+  const moved = rows.map((row) => [...row.slice(0, 9), row[10] ?? "", row[11] ?? "", row[12] ?? "", row[9] ?? ""]);
+  assert.equal(parseGuideRows(moved).guides.rex!.partyNote, guides.rex!.partyNote);
+  assert.throws(() => parseGuideRows(rows.map((row) => row.map((cell) => (cell === "리액터" ? "" : cell)))), /"리액터" 열/);
+});
+
+test("스킬 레벨을 올리는 캐릭터는 모두 네 스킬의 순서가 있고, 다음 할 일도 그 순서로 적는다", () => {
+  for (const [id, guide] of Object.entries(guides)) {
+    const names = (SKILL_ORDER[id] ?? []).flatMap((rank) => rank.skills);
+    assert.deepEqual([...names].sort(), guide.skillTargets.some((target) => target > 1) ? [...SKILL_NAMES].sort() : [], id);
+  }
+  const step = listNextSteps(NEW_GROWTH, guides.rex!, SKILL_ORDER.rex!).find(({ title }) => title.startsWith("스킬"));
+  assert.equal(step!.title, "스킬 스킬 1→10, 필살기 1→10, 평타 1→7, 기습기 1→5");
 });

@@ -1,4 +1,5 @@
 import { SKILL_NAMES, type Guide, type SkillLevels } from "./guide.ts";
+import type { SkillRank } from "./skillOrder.ts";
 
 export const MAX_LEVEL = 80;
 export const MAX_SKILL = 10;
@@ -30,14 +31,17 @@ export function calculateGrowth(g: Growth, guide: Guide): number {
 
 export type Step = { title: string; detail: string };
 
-function listSkillGaps(g: Growth, guide: Guide): string[] {
-  return SKILL_NAMES.flatMap((name, i) => g.skills[i]! < guide.skillTargets[i]! ? [`${name} ${g.skills[i]}→${guide.skillTargets[i]}`] : []);
+/** 우선순위가 높은 스킬부터 적는다. */
+function listSkillGaps(g: Growth, guide: Guide, order: SkillRank[]): string[] {
+  const ranked = order.flatMap((rank) => rank.skills);
+  return SKILL_NAMES.map((name, i) => ({ name, now: g.skills[i]!, target: guide.skillTargets[i]! })).filter(({ now, target }) => now < target)
+    .sort((a, b) => ranked.indexOf(a.name) - ranked.indexOf(b.name)).map(({ name, now, target }) => `${name} ${now}→${target}`);
 }
 
-export function listNextSteps(g: Growth, guide: Guide): Step[] {
+export function listNextSteps(g: Growth, guide: Guide, order: SkillRank[]): Step[] {
   const steps: Step[] = [];
   if (g.level < MAX_LEVEL) steps.push({ title: `레벨 ${g.level} → ${MAX_LEVEL}`, detail: "" });
-  const gaps = listSkillGaps(g, guide);
+  const gaps = listSkillGaps(g, guide, order);
   if (gaps.length > 0) steps.push({ title: `스킬 ${gaps.join(", ")}`, detail: guide.skillNote });
   if (!g.hasMotive) steps.push({ title: "추천 동기 장착", detail: guide.motives });
   if (!g.hasEpiphany) steps.push({ title: "추천 깨달음 장착", detail: guide.epiphany });

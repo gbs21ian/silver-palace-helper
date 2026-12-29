@@ -24,10 +24,25 @@ export type Guide = {
 export type GuideBook = Record<string, Guide>;
 export type GuideSnapshot = { fetchedAt: string; guides: GuideBook; unknownNames: string[] };
 
-const COLUMN = { name: 0, identity: 1, style: 2, skills: 3, motives: 4, epiphany: 5, substats: 6, gearSet: 7, breakthrough: 8, party: 9, reactor: 10, crit: 11, note: 12 };
+const NAME_COLUMN = 0;
+/** 시트의 열 순서는 바뀌므로 두 줄짜리 제목에서 열을 찾는다. */
+const LABELS = { style: "전투 스타일", skills: "스킬 레벨", motives: "동기", epiphany: "깨달음", substats: "엔딩효과", gearSet: "장비세트", breakthrough: "핵심 돌파", party: "추천 파티", reactor: "리액터", crit: "치명타 확률 계산", note: "기타" };
+type Columns = Record<keyof typeof LABELS, number>;
 
 function readCell(row: string[], column: number): string {
   return (row[column] ?? "").trim();
+}
+
+function findColumns(rows: string[][]): Columns {
+  const isLabel = (cell: string | undefined, label: string) => (cell ?? "").replace(/\s+/g, " ").trim().startsWith(label);
+  const top = rows.findIndex((row) => row.some((cell) => isLabel(cell, LABELS.style)));
+  if (top < 0) throw new Error("시트에서 제목 줄을 찾지 못했습니다.");
+  const width = Math.max(...rows.map((row) => row.length));
+  return Object.fromEntries(Object.entries(LABELS).map(([key, label]) => {
+    const column = Array.from({ length: width }, (_, i) => i).find((i) => isLabel(rows[top]![i], label) || isLabel(rows[top + 1]?.[i], label));
+    if (column === undefined) throw new Error(`시트에서 "${label}" 열을 찾지 못했습니다.`);
+    return [key, column];
+  })) as Columns;
 }
 
 function parseRole(name: string, style: string): Role {
@@ -43,46 +58,47 @@ function parseSkillTargets(name: string, line: string): SkillLevels {
   return levels as SkillLevels;
 }
 
-function parseGuide(name: string, row: string[]): Guide {
-  const style = readCell(row, COLUMN.style);
-  const [levels = "", ...skillNote] = readCell(row, COLUMN.skills).split("\n");
-  const breakthrough = readCell(row, COLUMN.breakthrough);
+function parseGuide(name: string, row: string[], columns: Columns): Guide {
+  const style = readCell(row, columns.style);
+  const [levels = "", ...skillNote] = readCell(row, columns.skills).split("\n");
+  const breakthrough = readCell(row, columns.breakthrough);
   return {
     style,
     role: parseRole(name, style),
     skillTargets: parseSkillTargets(name, levels),
     skillNote: skillNote.join("\n").trim(),
-    motives: readCell(row, COLUMN.motives),
-    epiphany: readCell(row, COLUMN.epiphany),
-    substats: readCell(row, COLUMN.substats),
-    gearSet: readCell(row, COLUMN.gearSet),
+    motives: readCell(row, columns.motives),
+    epiphany: readCell(row, columns.epiphany),
+    substats: readCell(row, columns.substats),
+    gearSet: readCell(row, columns.gearSet),
     coreBreakthroughs: (breakthrough.match(/\d+/g) ?? []).map(Number),
     breakthroughNote: breakthrough,
-    partyNote: readCell(row, COLUMN.party),
-    reactor: readCell(row, COLUMN.reactor),
-    critNote: readCell(row, COLUMN.crit),
-    note: readCell(row, COLUMN.note),
+    partyNote: readCell(row, columns.party),
+    reactor: readCell(row, columns.reactor),
+    critNote: readCell(row, columns.crit),
+    note: readCell(row, columns.note),
   };
 }
 
 /** 시트는 내용 행이 먼저 나오고 캐릭터 이름이 그 아래 행에 나온다. */
 export function parseGuideRows(rows: string[][]): Omit<GuideSnapshot, "fetchedAt"> {
+  const columns = findColumns(rows);
   const guides: GuideBook = {};
   const unknownNames: string[] = [];
   let pending: string[] | null = null;
   for (const row of rows) {
-    const style = readCell(row, COLUMN.style);
+    const style = readCell(row, columns.style);
     if (style !== "") {
       // 내용 행의 이름 칸에는 "미출시" 같은 상태가 적히기도 하므로 이름으로 읽지 않는다.
-      pending = style === "전투 스타일" ? null : row;
+      pending = style === LABELS.style ? null : row;
       continue;
     }
-    const name = readCell(row, COLUMN.name);
+    const name = readCell(row, NAME_COLUMN);
     if (name === "" || pending === null) continue;
-    const isReleased = readCell(pending, COLUMN.style) !== "미공개";
+    const isReleased = readCell(pending, columns.style) !== "미공개";
     const character = CHARACTERS.find((c) => c.name === name);
     if (!isReleased || !character) unknownNames.push(name);
-    else guides[character.id] = parseGuide(name, pending);
+    else guides[character.id] = parseGuide(name, pending, columns);
     pending = null;
   }
   const missing = CHARACTERS.filter((c) => !guides[c.id]).map((c) => c.name);

@@ -1,6 +1,7 @@
 import { getCharacter } from "../shared/characters.ts";
 import { MAX_BREAKTHROUGH, MAX_SKILL, NEW_GROWTH, calculateGrowth, listNextSteps, type Growth, type Roster } from "../shared/growth.ts";
 import { SKILL_NAMES, type Guide, type GuideBook } from "../shared/guide.ts";
+import { SKILL_ORDER, type SkillName, type SkillRank } from "../shared/skillOrder.ts";
 import { listRankedTeams } from "../shared/teams.ts";
 import { CharacterStrip } from "./CharacterStrip.tsx";
 import { Figure } from "./Figure.tsx";
@@ -26,6 +27,19 @@ function GuideDetails({ guide }: { guide: Guide }) {
     ["옵션 우선순위", guide.substats], ["리액터", guide.reactor], ["치명타 계산", guide.critNote], ["참고", guide.note],
   ];
   return <dl>{rows.filter(([, text]) => text !== "").map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>;
+}
+
+const LEAD_NOTES: Record<NonNullable<SkillRank["lead"]>, string> = { ">>": "다음 순위보다 훨씬 중요합니다", ">": "", ">=": "다음 순위와 거의 비슷합니다" };
+
+function SkillOrder({ guide, order }: { guide: Guide; order: SkillRank[] }) {
+  if (order.length === 0) return <p>먼저 올릴 스킬이 없습니다. 아래 목표 레벨까지만 올리세요.</p>;
+  const target = (skill: SkillName) => guide.skillTargets[SKILL_NAMES.indexOf(skill)]!;
+  return (
+    <ol className="order">{order.map(({ skills, lead }, i) => (
+      <li key={skills[0]}><b>{i + 1}순위</b>
+        <span>{skills.map((skill) => <span key={skill} className="skill" data-idle={target(skill) === 1}><Icon name={skill} />{skill}<small>{target(skill) === 1 ? "안 올려도 됨" : `${target(skill)}까지`}</small></span>)}{lead && LEAD_NOTES[lead] && <small>{LEAD_NOTES[lead]}</small>}</span></li>
+    ))}</ol>
+  );
 }
 
 function SkillTargets({ guide, growth }: { guide: Guide; growth: Growth | undefined }) {
@@ -70,7 +84,8 @@ export function RosterView({ selected, guides, roster, onChange, target }: Roste
   const teams = listRankedTeams().filter((entry) => entry.team.members.includes(selected));
   const changeGrowth = (next: Growth) => onChange({ ...roster, [selected]: next });
   const removeSelected = () => onChange(Object.fromEntries(Object.entries(roster).filter(([id]) => id !== selected)));
-  const steps = growth ? listNextSteps(growth, guide) : [];
+  const order = SKILL_ORDER[selected] ?? [];
+  const steps = growth ? listNextSteps(growth, guide, order) : [];
 
   return (
     <>
@@ -102,6 +117,7 @@ export function RosterView({ selected, guides, roster, onChange, target }: Roste
         <h2>추천 세팅</h2>
         <RecommendedItems guide={guide} />
         <div className="targets">
+          <section className="priority"><h3>스킬 올리는 순서</h3><SkillOrder guide={guide} order={order} /><p className="note">패시브는 이 순서와 상관없이 가장 먼저 모두 올립니다.</p></section>
           <section><h3>스킬 목표 레벨</h3><SkillTargets guide={guide} growth={growth} /></section>
           <section><h3>핵심 돌파</h3><BreakthroughPips guide={guide} growth={growth} /></section>
         </div>

@@ -49,7 +49,7 @@ npm run test:rules
 
 `public/images`의 그림은 자동으로 갱신되지 않습니다. 새 캐릭터는 `characters/<id>.webp`(초상)와 `figures/<id>.webp`(배경 없는 전신 그림)로 넣고, 새 동기, 깨달음, 장비 세트는 파일을 넣은 뒤 `shared/items.ts`에 이름을 등록합니다. 등록하지 않은 이름은 글자로만 나옵니다.
 
-- 캐릭터 초상과 전신 그림, 깨달음: gacha.gg. 동기: 아카라이브 캐릭터 도감 1.0. 장비 세트: Silver Palace Wiki(silverpalacegame.wiki). 세트마다 `번호-1`(머리)부터 목걸이, 보조 무기, `번호-4`(장신구)까지 네 장입니다
+- 캐릭터 초상과 전신 그림, 깨달음: gacha.gg. 탐정은 공식 홈페이지의 여성 탐정(무닌) 그림입니다. 동기: 아카라이브 캐릭터 도감 1.0. 장비 세트: Silver Palace Wiki(silverpalacegame.wiki). 세트마다 `번호-1`(머리)부터 목걸이, 보조 무기, `번호-4`(장신구)까지 네 장입니다
 - 도시 지도와 하수도 지도: Silver Palace Wiki. `map/city.webp`는 6144×4096 지도에서 `shared/safes.ts`의 `MAP_BOX` 범위를 잘라 줄인 그림입니다
 - 그림의 권리는 게임사에 있습니다. 권리자가 요청하면 내립니다.
 
@@ -63,6 +63,7 @@ npm run test:rules
 | 금고 번호와 위치 | Silver Palace Wiki(지상 좌표), silverpalacebuild.com(하수도 위치와 가는 길), 아카라이브 채널 정리글(한국어 위치와 풀이) | 수동: `shared/safes.ts` |
 | 선물 취향과 그림 | 김낑꽁 블로그(한국어 이름, 취향), Silver Palace Wiki(취향 대조, 그림), 나무위키(의뢰 이름) | 수동: `shared/gifts.ts` |
 | 스킬·동기·깨달음·장비 | 아카라이브 채널 이잘키 시트 | 수집할 때마다 |
+| 스킬 올리는 순서 | 아카라이브 채널 이잘키 시트의 2026-12-27 내용(지금 시트에서는 빠짐) | 수동: `shared/skillOrder.ts` |
 | 파티 순위와 상대 DPS | 아카라이브 캐릭터 도감 1.0 (이미지) | 수동: `shared/teams.ts` |
 | 티어표(5개를 하나로 합산) | 게임와이, kimkkong, Pocket Gamer, Beebom, gacha.gg | 수동: `shared/tierLists.ts` |
 
