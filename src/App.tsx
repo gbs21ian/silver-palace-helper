@@ -50,7 +50,7 @@ function Screen({ route, account, guides, saved, onSave }: ScreenProps) {
     saveParty(members);
     location.hash = makeHash({ tab: "party", shared: null });
   } };
-  const tabs = <PartyTabs parties={saved.parties} selected={selected} onSelect={setSelected} />;
+  const tabs = <PartyTabs label="내 파티" parties={saved.parties} selected={selected} onSelect={setSelected} />;
   switch (route.tab) {
     case "lobby": return <LobbyView account={account} context={context} party={party} />;
     case "character": return <RosterView selected={route.id} guides={guides} roster={saved.roster} onChange={(roster) => onSave({ ...saved, roster })} target={target} />;
@@ -63,8 +63,8 @@ function Screen({ route, account, guides, saved, onSave }: ScreenProps) {
     case "feedback": return <FeedbackView account={account} />;
     case "account": return <AccountView account={account} saved={saved} />;
     case "posts": return <PostListView />;
-    case "post": return <PostView id={route.id} account={account} context={context} target={target} />;
-    case "write": return <WriteView account={account} context={context} tabs={tabs} party={party} />;
+    case "post": return <PostView key={route.id} id={route.id} account={account} context={context} target={target} />;
+    case "write": return <WriteView account={account} parties={saved.parties} selected={selected} />;
     case "edit": return <EditView id={route.id} account={account} context={context} />;
   }
 }

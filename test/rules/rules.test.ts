@@ -13,7 +13,7 @@ const openGuest = () => env.unauthenticatedContext().firestore() as unknown as F
 
 function createPost(db: Firestore, uid: string, change: object = {}) {
   const batch = writeBatch(db);
-  batch.set(doc(db, "posts/new"), { ...POST, uid, createdAt: serverTimestamp(), ...change });
+  batch.set(doc(db, `posts/new_${uid}`), { ...POST, uid, createdAt: serverTimestamp(), ...change });
   batch.update(doc(db, "users", uid), { lastPostAt: serverTimestamp() });
   return batch.commit();
 }
@@ -75,6 +75,17 @@ test("공략은 누구나 읽고 회원만 자기 이름으로 올린다", async
   await assertFails(createPost(open("b"), "b", { members: ["rex", "없음", "cynthia", "morgane"] }));
   await assertFails(createPost(open("b"), "b", { body: "가".repeat(2001) }));
   await assertFails(setDoc(doc(openGuest(), "posts/x"), POST));
+});
+
+test("공략에는 파티를 다섯 개까지 넣고, 파티마다 서로 다른 4명이어야 한다", async () => {
+  const repeat = (count: number) => Array(count).fill(MEMBERS).flat();
+  await assertFails(createPost(open("a"), "a", { members: [] }));
+  await assertFails(createPost(open("a"), "a", { members: [...MEMBERS, "alf"] }));
+  await assertFails(createPost(open("a"), "a", { members: repeat(6) }));
+  await assertFails(createPost(open("a"), "a", { members: [...repeat(4), "alf", "alf", "cynthia", "morgane"] }));
+  await assertFails(createPost(open("a"), "a", { members: [...MEMBERS, "alf", "없음", "cynthia", "morgane"] }));
+  await assertSucceeds(createPost(open("a"), "a", { members: repeat(5) }));
+  await assertSucceeds(createPost(open("b"), "b", { members: repeat(2) }));
 });
 
 test("1분 안에 두 편을 올릴 수 없다", async () => {

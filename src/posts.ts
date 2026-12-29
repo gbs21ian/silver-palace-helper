@@ -1,5 +1,5 @@
 import { collection, deleteDoc, doc, getDoc, getDocs, increment, limit, orderBy, query, serverTimestamp, setDoc, startAfter, updateDoc, where, writeBatch, type DocumentData, type DocumentSnapshot, type QueryDocumentSnapshot } from "firebase/firestore";
-import { assertParty, type Post, type Report } from "../shared/post.ts";
+import { splitMembers, type Post, type Report } from "../shared/post.ts";
 import type { Member } from "./account.ts";
 import { db } from "./firebase.ts";
 
@@ -10,7 +10,7 @@ export type PostPage = { posts: Post[]; cursor: QueryDocumentSnapshot | null };
 const byUser = (postId: string, uid: string) => `${postId}_${uid}`;
 
 function parsePost(id: string, data: DocumentData): Post {
-  return { id, uid: data.uid, nickname: data.nickname, title: data.title, body: data.body, members: assertParty(data.members), likes: data.likes, createdAt: data.createdAt.toDate() };
+  return { id, uid: data.uid, nickname: data.nickname, title: data.title, body: data.body, parties: splitMembers(data.members), likes: data.likes, createdAt: data.createdAt.toDate() };
 }
 
 export async function listPosts({ sort, member }: PostFilter, size: number, cursor: DocumentSnapshot | null): Promise<PostPage> {
@@ -30,10 +30,10 @@ export async function readPost(id: string): Promise<Post> {
 }
 
 /** 규칙이 1분에 한 편만 받도록, 마지막으로 올린 시각을 글과 한 묶음으로 남긴다. */
-export async function createPost(author: Member, text: { title: string; body: string }, members: string[]): Promise<string> {
+export async function createPost(author: Member, text: { title: string; body: string }, parties: string[][]): Promise<string> {
   const post = doc(collection(db, "posts"));
   const batch = writeBatch(db);
-  batch.set(post, { ...text, members, uid: author.uid, nickname: author.nickname, likes: 0, createdAt: serverTimestamp() });
+  batch.set(post, { ...text, members: parties.flat(), uid: author.uid, nickname: author.nickname, likes: 0, createdAt: serverTimestamp() });
   batch.update(doc(db, "users", author.uid), { lastPostAt: serverTimestamp() });
   await batch.commit();
   return post.id;

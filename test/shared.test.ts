@@ -15,6 +15,7 @@ import { parseEndsAt } from "../server/notices.ts";
 import { SCHEDULE, describeTiming, findPhase, listCurrent, parseEnd } from "../shared/schedule.ts";
 import { GIFTS, SPECIAL_GIFTS, listLikedGifts } from "../shared/gifts.ts";
 import { SAFES, SEWERS, placeOnMap } from "../shared/safes.ts";
+import { splitMembers } from "../shared/post.ts";
 import { makeRecord, parseSaved } from "../src/storage.ts";
 import { makeHash, parseHash, type Route } from "../src/route.ts";
 
@@ -229,4 +230,13 @@ test("파티가 하나인 예전 기록은 첫 파티로 옮기고, 다섯 파�
   assert.equal(makeRecord(saved).party.length, 20);
   assert.deepEqual(parseSaved(makeRecord(saved)), saved);
   assert.throws(() => parseSaved({ roster: {}, party: Array(8).fill(null) }), /칸 수/);
+});
+
+test("공략의 파티는 4명씩 나누고, 개수나 중복이 틀리면 막는다", () => {
+  const first = ["rex", "tinsley", "cynthia", "morgane"], second = ["alf", "tinsley", "cynthia", "morgane"];
+  assert.deepEqual(splitMembers(first), [first]);
+  assert.deepEqual(splitMembers([...first, ...second]), [first, second]);
+  assert.throws(() => splitMembers([]), /1개에서/);
+  assert.throws(() => splitMembers([...first, "alf"]), /1개에서/);
+  assert.throws(() => splitMembers([...first, "alf", "alf", "cynthia", "morgane"]), /서로 다른/);
 });

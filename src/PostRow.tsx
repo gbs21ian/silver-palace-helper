@@ -8,7 +8,7 @@ export const formatDate = (date: Date) => date.toLocaleDateString("ko-KR", { mon
 export function PostRow({ post }: { post: Post }) {
   return (
     <li><a className="row" href={makeHash({ tab: "post", id: post.id })}>
-      <span className="faces">{post.members.map((id) => <Portrait key={id} id={id} />)}</span>
+      <span className="squads">{post.parties.map((party, i) => <span key={i} className="faces">{party.map((id) => <Portrait key={id} id={id} />)}</span>)}</span>
       <span className="text"><b>{post.title}</b><small>{post.nickname}, {formatDate(post.createdAt)}</small></span>
       <span className="likes" aria-label={`추천 ${post.likes}`}><Icon name="like" />{post.likes}</span>
     </a></li>

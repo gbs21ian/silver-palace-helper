@@ -31,8 +31,11 @@ service cloud.firestore {
     match /posts/{id} {
       function hasValidText(data) { return hasLength(data.title, 1, 40) && hasLength(data.body, 1, 2000); }
       // shared/characters.ts와 같아야 한다. test/shared.test.ts가 확인한다.
+      // members는 파티 1~5개를 4명씩 이은 것이다. 한 파티 안에서는 같은 캐릭터를 두 번 쓸 수 없다.
+      function hasDistinct(members, start) { return members.size() <= start || members[start:start + 4].toSet().size() == 4; }
       function hasValidMembers(members) {
-        return members is list && members.size() == 4 && members.toSet().size() == 4 && members.hasOnly([
+        return members is list && members.size() in [4, 8, 12, 16, 20] && hasDistinct(members, 0) && hasDistinct(members, 4)
+          && hasDistinct(members, 8) && hasDistinct(members, 12) && hasDistinct(members, 16) && members.hasOnly([
           'cinderella', 'detective', 'rex', 'alf', 'bentham', 'tinsley', 'cordelia', 'lorin', 'kaboom', 'redrose',
           'cynthia', 'morgane', 'grimm', 'gucia', 'argos', 'susan', 'bluetongue', 'gratia', 'firtho', 'feys']);
       }
